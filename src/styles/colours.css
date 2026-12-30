@@ -1,0 +1,281 @@
+/* The "Colours" button in the header and the panel under it: see src/ui/colours.ts. */
+.site-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+}
+/* Where space is short the name wraps. A button that gives way would lose its sign. */
+.brand-mark,
+#menu-toggle,
+.site-tools button,
+.site-tools button svg {
+  flex: none;
+}
+/* Filled, so that it stands out from the words beside it over any drawing and in any theme. */
+#colours-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1.5px solid var(--text);
+  border-radius: 0;
+  background: var(--text);
+  color: var(--ground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+#colours-toggle[hidden] {
+  display: none;
+}
+#colours-toggle svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1.5px solid currentColor;
+}
+.swatch-land {
+  fill: var(--land);
+}
+.swatch-water {
+  fill: var(--water);
+}
+.swatch-mark {
+  fill: var(--day-mark);
+}
+.swatch-ink {
+  fill: var(--ink);
+}
+@media (hover: hover) {
+  #colours-toggle:hover {
+    background: var(--ground);
+    color: var(--text);
+  }
+}
+
+/* White paper in every theme, so that the panel itself cannot be picked away. */
+.colours {
+  position: absolute;
+  /* Below the first row, where the button is. Without the menu the header has a second one. */
+  top: var(--header);
+  right: var(--gutter);
+  z-index: 1;
+  width: 25rem;
+  max-width: calc(100vw - 2 * var(--gutter));
+  max-height: calc(100vh - var(--header) - 1rem);
+  max-height: calc(100svh - var(--header) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.25rem 1.25rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  --text: var(--ink);
+  --ground: var(--paper);
+  --accent: var(--mark);
+}
+.colours[hidden] {
+  display: none;
+}
+.colours fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.colours legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font: 700 1.0625rem / 1.2 var(--display);
+}
+.colours .presets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 0.6rem;
+}
+.preset {
+  position: relative;
+  display: block;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* The radio button lies unseen over its swatches: there for the keyboard, for screen readers and for the finger. */
+.preset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chips {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr 1fr 1fr;
+  height: 2.75rem;
+  margin-bottom: 0.3rem;
+  border: 1.5px solid var(--ink);
+}
+.preset input:checked ~ .chips {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 5px var(--ink);
+}
+.preset input:checked ~ span:last-child {
+  font-weight: 700;
+}
+.preset input:focus-visible ~ .chips {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+.colours .own {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.own-ink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.7rem;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.own-ink input {
+  grid-row: 1 / 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+.own-ink input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.own-ink input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+.own-ink input::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+.own-ink span {
+  align-self: end;
+}
+.own-ink code {
+  align-self: start;
+  color: var(--paper-soft);
+  font: 400 0.8125rem / 1.3 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.colours-note {
+  margin-top: 1rem;
+  color: var(--paper-soft);
+  font-size: 0.8125rem;
+}
+
+/* Only what the filters are made of. Hidden with display, some browsers would not apply them. */
+#recolour {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The links need the room, and the sign for pause is well known. */
+@media (max-width: 1180px) {
+  #motion-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (min-width: 861px) and (max-width: 960px) {
+  .site-header {
+    gap: 1rem;
+  }
+  .site-nav ul {
+    gap: 0;
+  }
+}
+@media (max-width: 860px) {
+  /* Without the menu the links stand in a second row. The button stays in the first. */
+  html:not(.js) .site-nav {
+    order: 1;
+  }
+}
+@media (max-width: 520px) {
+  #colours-toggle .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  #colours-toggle {
+    padding-inline: 0.65rem;
+  }
+  .colours {
+    padding: 0.9rem 1rem 1rem;
+  }
+}
+@media (max-width: 380px) {
+  .site-header,
+  .site-tools {
+    gap: 0.35rem;
+  }
+  #menu-toggle,
+  #colours-toggle,
+  #motion-toggle {
+    padding-inline: 0.55rem;
+  }
+}
+@media (max-width: 400px) {
+  .preset {
+    font-size: 0.75rem;
+  }
+}
+@media (max-width: 350px) {
+  .colours .presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .colours .own {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 300px) {
+  .brand {
+    font-size: 0.875rem;
+  }
+  .site-header,
+  .site-tools {
+    gap: 0.25rem;
+  }
+  #menu-toggle,
+  #colours-toggle,
+  #motion-toggle {
+    padding-inline: 0.45rem;
+  }
+}
+/* In high contrast mode the system chooses the colours, and pictures keep their own. */
+@media (forced-colors: active) {
+  [data-themed] .hero::before,
+  [data-themed] .stage-list img,
+  [data-themed] .ring-cards img {
+    visibility: visible;
+    filter: none;
+  }
+  #colours-toggle {
+    display: none;
+  }
+}

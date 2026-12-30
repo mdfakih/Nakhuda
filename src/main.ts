@@ -1,4 +1,6 @@
+import { wearAgain } from './theme/store';
 import { setupBrief } from './ui/brief-form';
+import { setupColours } from './ui/colours';
 import { throughTheArch } from './ui/curtain';
 import { setupMenu } from './ui/menu';
 import { setupRecords } from './ui/record';
@@ -58,7 +60,9 @@ function setupJumps(): void {
   });
 }
 
+wearAgain();
 setupMenu();
+setupColours();
 setupRecords(moving);
 setupRing(moving);
 setupBrief();

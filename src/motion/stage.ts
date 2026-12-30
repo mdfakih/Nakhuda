@@ -11,6 +11,7 @@ import { Renderer, type Device } from '../gl/renderer';
 import type { SheetPose } from '../gl/sheets';
 import { download } from '../lib/download';
 import { trustedWorkerUrl } from '../lib/trusted';
+import { currentTheme } from '../theme/store';
 import { loadDrawings } from './drawings';
 import { Greeting, fingerShows } from './greeting';
 import { HeaderInk, isDark, setPageNight } from './header';
@@ -329,6 +330,7 @@ export class Stage {
       sheets,
       mouth: [this.#line.weight[0], this.#line.weight[1] + 14],
       plumb,
+      theme: currentTheme(),
     });
   }
 

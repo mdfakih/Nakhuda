@@ -1,3 +1,4 @@
+import type { Palette } from '../theme/palette';
 import { bindFloats, compile, type GL } from './context';
 
 /**
@@ -45,6 +46,7 @@ in vec3 vNormal;
 in vec3 vPoint;
 flat in float vSteel;
 uniform float uNight;
+uniform vec3 uEnamel;
 out vec4 outColor;
 /* A studio in one function: bright window upper left, dark floor, warm bounce. */
 vec3 studio(vec3 r) {
@@ -61,7 +63,7 @@ void main() {
   float facing = clamp(n.z, 0.0, 1.0);
   float fresnel = 0.05 + 0.95 * pow(1.0 - facing, 5.0);
   float diffuse = 0.30 + 0.70 * clamp(dot(n, normalize(vec3(-0.5, -0.45, 0.74))), 0.0, 1.0);
-  vec3 enamel = mix(vec3(0.70, 0.045, 0.33), vec3(0.80, 0.09, 0.42), uNight) * diffuse + studio(r) * (0.10 + fresnel * 0.55);
+  vec3 enamel = mix(max(uEnamel - 0.03, 0.0), min(uEnamel * 1.13, 1.0), uNight) * diffuse + studio(r) * (0.10 + fresnel * 0.55);
   vec3 steel = studio(r) * vec3(0.72, 0.76, 0.78) * (0.55 + 0.45 * diffuse);
   /* A white band with twelve ticks shows that it turns. */
   float angle = atan(vPoint.z, vPoint.x);
@@ -145,7 +147,7 @@ export class PlumbPass {
     gl.bindVertexArray(null);
   }
 
-  draw(pose: PlumbPose, width: number, height: number, night: number): void {
+  draw(pose: PlumbPose, width: number, height: number, night: number, palette: Palette): void {
     const { gl } = this;
     const nodes = pose.line.length / 2;
     if (this.#strip.length !== nodes * 4) this.#strip = new Float32Array(nodes * 4);
@@ -159,8 +161,8 @@ export class PlumbPass {
     const line = this.#line;
     line.use();
     gl.uniform2f(line.at('uViewport'), width, height);
-    const [r, g, b] = night > 0.5 ? [1, 0.4, 0.65] : [0.71, 0.075, 0.373];
-    gl.uniform3f(line.at('uColor'), r, g, b);
+    const [r, g, b] = night > 0.5 ? palette.nightGlow : palette.dayMark;
+    gl.uniform3f(line.at('uColor'), r / 255, g / 255, b / 255);
     gl.bindVertexArray(this.#lineVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.#lineBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, this.#strip, gl.DYNAMIC_DRAW);
@@ -173,6 +175,7 @@ export class PlumbPass {
     gl.uniform2f(p.at('uLean'), pose.lean, pose.tilt);
     gl.uniform1f(p.at('uSpin'), pose.spin);
     gl.uniform1f(p.at('uNight'), night);
+    gl.uniform3f(p.at('uEnamel'), palette.dayMark[0] / 255, palette.dayMark[1] / 255, palette.dayMark[2] / 255);
     gl.bindVertexArray(this.#bobVao);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.FRONT);

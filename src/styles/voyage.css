@@ -12,7 +12,7 @@
   display: block;
   width: 100vw;
   height: 100lvh;
-  background: var(--buff);
+  background: var(--land);
   pointer-events: none;
 }
 /* An open canvas is black until its first drawing, and on a slow line that is a while in coming. */
@@ -28,7 +28,7 @@
   z-index: 2;
   width: 1.5px;
   height: 12vh;
-  background: var(--magenta);
+  background: var(--day-mark);
   transform-origin: top;
   animation: let-down 9s 0.3s cubic-bezier(0.1, 0.6, 0.3, 1) both;
 }
@@ -90,9 +90,9 @@
     display: block;
     width: 2.25rem;
     height: 2.25rem;
-    border: 2px solid #ff86b9;
+    border: 2px solid var(--night-mark);
     border-radius: 50%;
-    background: rgb(255 134 185 / 0.3);
+    background: var(--night-glow);
     opacity: 0;
     pointer-events: none;
   }
@@ -281,7 +281,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--shoal);
+  background: var(--water);
   transform: rotateY(180deg);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;

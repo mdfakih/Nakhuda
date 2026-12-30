@@ -82,7 +82,7 @@ describe('header files for hosts', () => {
   });
 
   it('has browsers ask for the pages and their first script again on every visit, because one names files of the other', () => {
-    expect(toHtaccess()).toMatch(/<FilesMatch "\\\.html\$\|\^boot\\\.js\$">\n    Header set Cache-Control "no-cache"/);
+    expect(toHtaccess()).toMatch(/<FilesMatch "\\\.html\$\|\^\(boot\|theme\)\\\.js\$">\n    Header set Cache-Control "no-cache"/);
   });
 
   it('shows a corrected drawing within two visits', () => {

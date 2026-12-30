@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { AxeResults } from 'axe-core';
 import { expect, test as base, type Page } from '@playwright/test';
+import type { Picks } from '../../src/theme/palette';
 
 /** Safari upgrades http://localhost to https as the policy asks, and there is no https here. Other browsers leave localhost alone. */
-async function allowPlainLocalhost(page: Page): Promise<void> {
+export async function allowPlainLocalhost(page: Page): Promise<void> {
   await page.route(
     () => true,
     async (route) => {
@@ -42,6 +43,10 @@ export async function openMoving(page: Page, path = '/', { asked = false } = {})
   await page.goto(path);
   await expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 20_000 });
 }
+
+/** As someone who has chosen these colours before. */
+export const wearing = (page: Page, picks: Picks): Promise<unknown> =>
+  page.addInitScript((colours) => { if (!localStorage.getItem('colours')) localStorage.setItem('colours', JSON.stringify(colours)); }, picks);
 
 /** Scrolls to a share of a scene's run and lets the damped motion arrive. */
 export async function goTo(page: Page, scene: string, progress: number): Promise<void> {

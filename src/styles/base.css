@@ -9,7 +9,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--header) + 1rem);
-  background: var(--buff);
+  background: var(--land);
 }
 body {
   margin: 0;
@@ -79,7 +79,7 @@ textarea {
   border-radius: 2px;
 }
 ::selection {
-  background: var(--magenta);
+  background: var(--mark);
   color: #fff;
 }
 .visually-hidden {
@@ -108,6 +108,9 @@ textarea {
 .page {
   background: var(--paper);
   --ground: var(--paper);
+  --text: var(--ink);
+  --text-soft: var(--paper-soft);
+  --accent: var(--mark);
 }
 .page main {
   max-width: 46rem;

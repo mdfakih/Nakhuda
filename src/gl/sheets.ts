@@ -1,3 +1,4 @@
+import type { Affine } from '../theme/recolour';
 import { bindFloats, bindTexture, compile, type GL } from './context';
 
 /**
@@ -75,13 +76,16 @@ in vec3 vNormal;
 in float vFlow;
 uniform sampler2D uDrawing;
 uniform float uAlpha, uNight, uReady;
+uniform vec4 uRecolour[3]; /* one row for each channel: see src/theme/recolour.ts */
 out vec4 outColor;
 void main() {
   vec2 edge = min(vAt, 1.0 - vAt) / max(fwidth(vAt), vec2(1e-6));
   float inside = clamp(min(edge.x, edge.y) + 0.5, 0.0, 1.0);
   vec3 n = normalize(gl_FrontFacing ? vNormal : -vNormal);
   float light = 0.80 + 0.24 * clamp(dot(n, normalize(vec3(-0.45, -0.5, 0.75))), 0.0, 1.0) + 0.06 * n.z;
-  vec3 paper = gl_FrontFacing ? mix(vec3(1.0), texture(uDrawing, vAt, -0.6).rgb, uReady) : vec3(0.93, 0.95, 0.95);
+  vec4 drawn = vec4(texture(uDrawing, vAt, -0.6).rgb, 1.0);
+  drawn.rgb = clamp(vec3(dot(uRecolour[0], drawn), dot(uRecolour[1], drawn), dot(uRecolour[2], drawn)), 0.0, 1.0);
+  vec3 paper = gl_FrontFacing ? mix(vec3(1.0), drawn.rgb, uReady) : vec3(0.93, 0.95, 0.95);
   vec3 color = paper * min(light, 1.0) * mix(1.0, 0.86, uNight);
   float a = inside * uAlpha * (1.0 - vFlow);
   outColor = vec4(color * a, a);
@@ -155,7 +159,7 @@ export class SheetPass {
   }
 
   /** Poses must come far to near. Expects premultiplied blending. */
-  draw(poses: readonly SheetPose[], width: number, height: number, night: number, mouth: readonly [number, number]): void {
+  draw(poses: readonly SheetPose[], width: number, height: number, night: number, mouth: readonly [number, number], recolour: Affine): void {
     const { gl } = this;
     gl.bindVertexArray(this.#vao);
     for (const pose of poses) {
@@ -176,6 +180,7 @@ export class SheetPass {
         if (!lift) {
           gl.uniform1f(program.at('uNight'), night);
           gl.uniform1f(program.at('uReady'), 1);
+          gl.uniform4fv(program.at('uRecolour'), recolour.flat());
           bindTexture(gl, 0, this.#textures[pose.index] ?? this.#blank, program.at('uDrawing'));
         }
         gl.drawArrays(gl.TRIANGLES, 0, this.#count);

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, goTo, openMoving, test } from './helpers';
+import { PRESETS } from '../../src/theme/presets';
+import { expect, expectAccessible, goTo, openMoving, test, wearing } from './helpers';
 
 /**
  * Text in motion stands on a canvas, and axe cannot see what a canvas shows. So this measures it: note where each
@@ -89,20 +90,32 @@ const LEGS = [
   [['contact', 0.2], ['contact', 0.35], ['contact', 0.55], ['contact', 1]],
 ] as const;
 
+/** Words that do not stand out from the drawing behind them, at one place after another. */
+async function expectReadable(page: Page, places: readonly (readonly [scene: string, progress: number])[]): Promise<void> {
+  for (const [scene, progress] of places) {
+    await goTo(page, scene, progress);
+    const words = await wordsOnScreen(page);
+    await showCanvasOnly(page, true);
+    const picture = (await page.screenshot()).toString('base64');
+    await showCanvasOnly(page, false);
+    const contrast = await contrastBehind(page, picture, words);
+    const weak = words.flatMap(({ text, needs }, n) => (contrast[n]! < needs ? [`"${text}" ${contrast[n]!.toFixed(2)} of ${needs}`] : []));
+    expect.soft(weak, `${scene} ${progress}`).toEqual([]);
+  }
+}
+
 for (const leg of LEGS) {
-  const places = leg.map(([scene, progress]) => `${scene} ${progress}`);
-  test(`text stands out from the drawing at ${places.join(', ')}`, async ({ page }) => {
+  test(`text stands out from the drawing at ${leg.map(([scene, progress]) => `${scene} ${progress}`).join(', ')}`, async ({ page }) => {
     await openMoving(page, '/', { asked: true });
-    for (const [i, [scene, progress]] of leg.entries()) {
-      await goTo(page, scene, progress);
-      const words = await wordsOnScreen(page);
-      await showCanvasOnly(page, true);
-      const picture = (await page.screenshot()).toString('base64');
-      await showCanvasOnly(page, false);
-      const contrast = await contrastBehind(page, picture, words);
-      const weak = words.flatMap(({ text, needs }, n) => (contrast[n]! < needs ? [`"${text}" ${contrast[n]!.toFixed(2)} of ${needs}`] : []));
-      expect.soft(weak, places[i]).toEqual([]);
-    }
+    await expectReadable(page, leg);
+  });
+}
+
+for (const { name, picks } of PRESETS.slice(1)) {
+  test(`text stands out from the drawing in the theme ${name}`, async ({ page }) => {
+    await wearing(page, picks);
+    await openMoving(page, '/', { asked: true });
+    await expectReadable(page, [['hero', 0], ['hull', 0.32], ['orion', 0.7], ['stages', 0.21], ['conditions', 0.5], ['contact', 0.55]]);
   });
 }
 

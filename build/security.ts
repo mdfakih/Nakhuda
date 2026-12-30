@@ -104,7 +104,7 @@ export function toHtaccess(): string {
     '',
     '<IfModule mod_headers.c>',
     ...all,
-    '  <FilesMatch "\\.html$|^boot\\.js$">',
+    '  <FilesMatch "\\.html$|^(boot|theme)\\.js$">',
     '    Header set Cache-Control "no-cache"',
     '  </FilesMatch>',
     ...caches,

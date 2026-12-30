@@ -46,7 +46,7 @@ export class Scenes {
         this.#panels.push({ element: panel, scene, times: times as [number, number, number, number], shown: -1 });
       }
     }
-    for (const element of document.querySelectorAll<HTMLElement>('[data-quiet], .brand, .site-nav ul, #motion-toggle')) {
+    for (const element of document.querySelectorAll<HTMLElement>('[data-quiet], .brand, #menu-toggle, .site-nav ul, .site-tools')) {
       this.#quiet.push({ element, panel: this.#panels.find((p) => p.element === element) ?? null });
     }
     this.measure(this.#viewport);

@@ -99,6 +99,17 @@ There are two layouts: text beside the drawing on wide windows, and text below i
 
 Scripts are built for browsers of 2022 and later. Styles reach back to 2018: the build rewrites newer syntax, and `src/styles/older.css` holds what it cannot. `boot.js` is written in old JavaScript, because it is what notices that the rest cannot run.
 
+### Colours
+
+The "Colours" button in the header opens eight ready-made themes and a picker for each of the four base colours: land, water, ink and mark. What a visitor chooses shows only in their own browser.
+
+- `src/theme/presets.ts` holds the ready-made themes. Add one there, and the tests check that it can be read.
+- `src/theme/palette.ts` mixes every other colour from the four, and makes text, water and accent lighter or darker until they pass WCAG AA. The background always stays as picked. For the few moments of dusk on the moving page, when the ground crosses from light to dark, it picks the best point for text to change colour, and text is as clear there as it can be.
+- `src/theme/store.ts` hands the result to the style sheets as custom properties, to the canvas, and to `localStorage`. `public/theme.js` puts it on before the first paint.
+- The still map and the drawings are pictures in the original inks. `src/theme/recolour.ts` works out the colour matrix that prints them in others.
+
+To make another theme the site's own, write its four colours into `CHART_PICKS`, what they mix into `CHART` and `src/styles/tokens.css`, and the new land colour into `partials/head.html` and `public/site.webmanifest`. Then change the inks in `scripts/drawings/` and `scripts/build-pictures.mjs`, and run `npm run drawings` and `npm run pictures`.
+
 ## Rules for the text
 
 An architect in India may not advertise. Before changing any copy, read [docs/COMPLIANCE.md](docs/COMPLIANCE.md).

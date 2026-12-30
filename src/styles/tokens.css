@@ -1,6 +1,7 @@
 /*
  * Four chart inks. An Admiralty chart prints land in buff, shallow water in blue,
- * soundings in near-black and every annotation in magenta. So does this site.
+ * soundings in near-black and every annotation in magenta. So does this site,
+ * until a visitor picks other inks: src/theme/palette.ts then mixes new values for the colours below.
  */
 @font-face {
   font-family: 'Commissioner Flare';
@@ -18,21 +19,36 @@
 }
 
 :root {
-  --buff: #f0d788;
-  --shoal: #8cc6d6;
-  --shoal-light: #cfe6ec;
+  --land: #f0d788;
+  --water: #8cc6d6;
   --ink: #0b2a33;
-  --ink-soft: #1a4a57;
-  --magenta: #b5135f;
-  --magenta-night: #ff86b9;
+  --mark: #b5135f;
+  /* The land's colour on cards and buttons, whose text is ink: always a light one. */
+  --leaf: #f0d788;
+  --leaf-mark: #b5135f;
+
+  /* On land and water. */
+  --day-text: #0b2a33;
+  --day-soft: #24444d;
+  --day-faint: #364843;
+  --day-mark: #b5135f;
+  /* On ink. */
+  --night-text: #f6e7b4;
+  --night-soft: #d9cd9f;
+  --night-mark: #ff86b9;
+  --night-field: #f6e7b49e;
+  --night-glow: #ff86b94d;
+  /* On white paper, which is the same in every theme. */
   --paper: #ffffff;
+  --paper-soft: #24444d;
+  --paper-rule: #0b2a334d;
+  --paper-frame: #0b2a3373;
 
   /* Surface roles. Scenes swap these as the ground changes. */
-  --ground: var(--buff);
-  --text: var(--ink);
-  --text-soft: #24444d;
-  --accent: var(--magenta);
-  --rule: rgb(11 42 51 / 0.28);
+  --ground: var(--land);
+  --text: var(--day-text);
+  --text-soft: var(--day-soft);
+  --accent: var(--day-mark);
 
   --display: 'Commissioner Flare', 'Trebuchet MS', 'Segoe UI', sans-serif;
   --body: 'Commissioner Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -57,8 +73,7 @@
 
 [data-tone='night'] {
   --ground: var(--ink);
-  --text: #f6e7b4;
-  --text-soft: #d9cd9f;
-  --accent: var(--magenta-night);
-  --rule: rgb(246 231 180 / 0.3);
+  --text: var(--night-text);
+  --text-soft: var(--night-soft);
+  --accent: var(--night-mark);
 }

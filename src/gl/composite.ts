@@ -1,10 +1,17 @@
 import { SCREEN_VERTEX, bindTexture, compile, type GL } from './context';
 import type { FluidPass } from './fluid';
 import { DUSK_BAND } from '../motion/dusk';
+import type { Palette } from '../theme/palette';
 import { NOISE } from './glsl';
 import type { Letters } from './letters';
 
 export const MAX_QUIET = 6;
+
+/** The colours this pass prints with, by their names in the shader. */
+const INKS = [
+  ['uLand', 'land'], ['uWater', 'water'], ['uWaterLight', 'waterLight'], ['uDayLine', 'dayText'], ['uDayMark', 'dayMark'],
+  ['uInkGround', 'ink'], ['uInkDeep', 'inkDeep'], ['uInkSoft', 'inkSoft'], ['uNightLine', 'nightLine'], ['uNightMark', 'nightGlow'], ['uLamp', 'lamp'],
+] as const satisfies readonly (readonly [string, Exclude<keyof Palette, 'dusk'>])[];
 
 /**
  * Prints the ink layers. The drawing arrives as four coverages: ink, magenta, light, tone.
@@ -25,18 +32,9 @@ uniform vec4 uQuiet[${MAX_QUIET}];
 uniform float uQuietPower[${MAX_QUIET}];
 uniform float uLettersOn, uDissolve, uHeel;
 uniform vec2 uHeelAt;
+uniform vec3 ${INKS.map(([name]) => name).join(', ')};
+uniform float uDusk;
 ${NOISE}
-
-const vec3 BUFF = vec3(0.941, 0.843, 0.533);
-const vec3 SHOAL = vec3(0.549, 0.776, 0.839);
-const vec3 SHOAL_LIGHT = vec3(0.812, 0.902, 0.925);
-const vec3 INK = vec3(0.043, 0.165, 0.200);
-const vec3 INK_DEEP = vec3(0.027, 0.118, 0.149);
-const vec3 INK_SOFT = vec3(0.082, 0.271, 0.322);
-const vec3 MAGENTA = vec3(0.710, 0.075, 0.373);
-const vec3 MAGENTA_NIGHT = vec3(1.0, 0.400, 0.650);
-const vec3 LINE_NIGHT = vec3(0.945, 0.867, 0.620);
-const vec3 LAMP = vec3(1.0, 0.957, 0.780);
 
 /* Smooth upscale of the small fluid field: a cubic filter in four taps. */
 vec4 flowAt(vec2 uv) {
@@ -132,19 +130,19 @@ void main() {
   night = mix(night, 1.0 - night, parted);
 
   float fromCentre = length((vUv - vec2(0.5, 0.45)) * vec2(1.0, 0.8));
-  vec3 paperDay = mix(BUFF, SHOAL, sea);
-  vec3 paperNight = mix(INK, INK_DEEP, smoothstep(0.15, 0.8, fromCentre) * 0.9);
-  /* Dusk goes through the chart's own magenta: coral over land, violet over water. */
-  vec3 paper = mix(mix(paperDay, mix(paperDay, MAGENTA, 0.5), smoothstep(0.0, 0.52, night)), paperNight, smoothstep(0.3, 1.0, night));
+  vec3 paperDay = mix(uLand, uWater, sea);
+  vec3 paperNight = mix(uInkGround, uInkDeep, smoothstep(0.15, 0.8, fromCentre) * 0.9);
+  /* Dusk goes through the chart's own accent. In magenta that is coral over land, violet over water. */
+  vec3 paper = mix(mix(paperDay, mix(paperDay, uDayMark, uDusk), smoothstep(0.0, 0.52, night)), paperNight, smoothstep(0.3, 1.0, night));
   float inked = smoothstep(0.4, 0.62, night);
-  vec3 tone = mix(mix(SHOAL, SHOAL_LIGHT, sea), INK_SOFT, night);
-  vec3 line = mix(INK, LINE_NIGHT, inked);
-  vec3 mark = mix(MAGENTA, MAGENTA_NIGHT, inked);
+  vec3 tone = mix(mix(uWater, uWaterLight, sea), uInkSoft, night);
+  vec3 line = mix(uDayLine, uNightLine, inked);
+  vec3 mark = mix(uDayMark, uNightMark, inked);
 
   vec3 color = mix(paper, tone, ink.a);
   color = mix(color, line, ink.r * mix(1.0, 0.86, night));
   color = mix(color, mark, ink.g);
-  color = mix(color, mix(vec3(1.0), LAMP, night), clamp(ink.b, 0.0, 1.0));
+  color = mix(color, mix(vec3(1.0), uLamp, night), clamp(ink.b, 0.0, 1.0));
   color = mix(color, line, letters);
   color = mix(color, line, max(rings * 0.8, jambs * 0.9));
 
@@ -183,7 +181,7 @@ export class CompositePass {
     this.#vao = gl.createVertexArray();
   }
 
-  draw(frame: CompositeFrame, ink: WebGLTexture, fluid: FluidPass | null, letters: Letters | null, quiet: readonly QuietZone[], cssWidth: number, cssHeight: number, pixel: number, time: number): void {
+  draw(frame: CompositeFrame, palette: Palette, ink: WebGLTexture, fluid: FluidPass | null, letters: Letters | null, quiet: readonly QuietZone[], cssWidth: number, cssHeight: number, pixel: number, time: number): void {
     const { gl } = this;
     const p = this.#program;
     p.use();
@@ -196,6 +194,11 @@ export class CompositePass {
     gl.uniform1f(p.at('uFlowOn'), flowing ? 1 : 0);
     gl.uniform1f(p.at('uPixel'), pixel);
     gl.uniform1f(p.at('uTime'), time);
+    for (const [name, key] of INKS) {
+      const [r, g, b] = palette[key];
+      gl.uniform3f(p.at(name), r / 255, g / 255, b / 255);
+    }
+    gl.uniform1f(p.at('uDusk'), palette.dusk);
     gl.uniform1f(p.at('uNight'), frame.night);
     gl.uniform1f(p.at('uSea'), frame.sea);
     gl.uniform1f(p.at('uLineStrength'), frame.lines);

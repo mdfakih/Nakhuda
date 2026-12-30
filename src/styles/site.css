@@ -20,7 +20,10 @@
 }
 .page .site-header {
   position: absolute;
-  background: var(--buff);
+  background: var(--land);
+  --ground: var(--land);
+  --text: var(--day-text);
+  --accent: var(--day-mark);
 }
 .brand {
   display: flex;
@@ -98,9 +101,9 @@
   gap: 2.5rem clamp(2rem, 6vw, 6rem);
   padding: clamp(3rem, 6vw, 5rem) var(--gutter) max(2.5rem, env(safe-area-inset-bottom));
   background: var(--ink);
-  color: #f6e7b4;
+  color: var(--night-text);
   font-size: 0.9375rem;
-  --accent: var(--magenta-night);
+  --accent: var(--night-mark);
 }
 .footer-notice {
   max-width: 44rem;
@@ -204,21 +207,35 @@
   position: absolute;
   right: var(--gutter);
   bottom: max(1.5rem, env(safe-area-inset-bottom));
-  color: #364843;
+  color: var(--day-faint);
   font-size: 0.75rem;
 }
 .credit a {
   text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
 }
-html:not([data-motion='on']) .hero {
-  background: var(--buff) url('/brand/town.png') center 30% / cover no-repeat;
+html:not([data-motion='on']) .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/brand/town.png') center 30% / cover no-repeat;
   background-image: image-set(url('/brand/town-tall.avif') type('image/avif'), url('/brand/town.png') type('image/png'));
 }
 @media (min-aspect-ratio: 1/1) {
-  html:not([data-motion='on']) .hero {
+  html:not([data-motion='on']) .hero::before {
     background-image: image-set(url('/brand/town-wide.avif') type('image/avif'), url('/brand/town.png') type('image/png'));
   }
+}
+/* Pictures come in the original inks. src/theme/store.ts writes the filters, and until then the town would show in the wrong ones. */
+[data-themed=''] .hero::before {
+  visibility: hidden;
+}
+[data-themed='ready'] .hero::before {
+  filter: url('#recolour-map');
+}
+[data-themed='ready'] .stage-list img,
+[data-themed='ready'] .ring-cards img {
+  filter: url('#recolour-sheet');
 }
 html:not([data-motion='on']) .moving-only,
 html:not([data-motion='on']) .liquid-only,
@@ -237,17 +254,17 @@ html:not([data-motion='on']) .liquid-only,
 }
 /* Without the canvas the page scrolls under the header everywhere, so it always has ground of its own. */
 html:not([data-motion='on']) .home .site-header {
-  background: var(--buff);
-  border-bottom: 1.5px solid var(--ink);
+  background: var(--land);
+  border-bottom: 1.5px solid var(--text);
 }
 /* Mapmakers leave a rim of paper around a name, so that it can be read over lines. */
 html:not([data-motion='on']) .wordmark-rest {
-  text-shadow: 0 0 0.12em var(--buff), 0 0 0.12em var(--buff), 0 0 0.12em var(--buff), 0 0 0.3em var(--buff), 0 0 0.3em var(--buff);
+  text-shadow: 0 0 0.12em var(--land), 0 0 0.12em var(--land), 0 0 0.12em var(--land), 0 0 0.3em var(--land), 0 0 0.3em var(--land);
 }
 html:not([data-motion='on']) .hero-foot,
 html:not([data-motion='on']) .hero .credit {
-  background: var(--buff);
-  box-shadow: 0 0 0 0.6rem var(--buff);
+  background: var(--land);
+  box-shadow: 0 0 0 0.6rem var(--land);
 }
 .still-word {
   width: min(34rem, 80%);
@@ -259,7 +276,7 @@ html:not([data-motion='on']) .hero .credit {
 }
 html:not([data-motion='on']) .hull,
 html:not([data-motion='on']) .stages {
-  --ground: var(--shoal);
+  --ground: var(--water);
 }
 
 /* Register cards */
@@ -281,10 +298,11 @@ html:not([data-motion='on']) .stages {
   padding: clamp(1.25rem, 2.2vw, 2rem);
   background: var(--paper);
   color: var(--ink);
-  --accent: var(--magenta);
+  --accent: var(--mark);
 }
 .record-back {
-  background: var(--buff);
+  background: var(--leaf);
+  --accent: var(--leaf-mark);
 }
 .record h3 {
   font-size: var(--step-2);
@@ -315,10 +333,10 @@ html:not([data-motion='on']) .stages {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: 0.75rem;
   padding: 0.42rem 0;
-  border-top: 1px solid rgb(11 42 51 / 0.3);
+  border-top: 1px solid var(--paper-rule);
 }
 .record dt {
-  color: #24444d;
+  color: var(--paper-soft);
 }
 .record dd {
   font-weight: 600;
@@ -421,7 +439,7 @@ html:not([data-motion='on']) .turn {
 .title-block > div {
   grid-column: span 2;
   padding: 1rem 1.25rem 1.25rem;
-  border: solid rgb(11 42 51 / 0.45);
+  border: solid var(--paper-frame);
   border-width: 1px 0 0 1px;
   margin: -1px 0 0 -1px;
 }
@@ -434,7 +452,7 @@ html:not([data-motion='on']) .turn {
 }
 .title-block dt {
   font-size: 0.9375rem;
-  color: #24444d;
+  color: var(--paper-soft);
 }
 .title-block dd {
   margin-top: 0.35rem;
@@ -494,7 +512,7 @@ html:not(.js) .with-form {
   width: 100%;
   min-height: 3rem;
   padding: 0.65rem 0.8rem;
-  border: 1.5px solid rgb(246 231 180 / 0.62);
+  border: 1.5px solid var(--night-field);
   border-radius: 0;
   background: var(--ink);
   color: #fff;
@@ -503,7 +521,7 @@ html:not(.js) .with-form {
   resize: vertical;
 }
 .brief [aria-invalid='true'] {
-  border-color: var(--magenta-night);
+  border-color: var(--night-mark);
   border-width: 2px;
 }
 .field-pair {
@@ -533,8 +551,8 @@ html:not(.js) .with-form {
   color: var(--text);
 }
 .brief button.primary {
-  background: var(--buff);
-  border-color: var(--buff);
+  background: var(--leaf);
+  border-color: var(--leaf);
   color: var(--ink);
 }
 @media (hover: hover) {
@@ -561,8 +579,8 @@ html:not(.js) .with-form {
     inset: 100% 0 auto;
     padding: 0.5rem var(--gutter) 1.25rem;
     background: var(--ink);
-    color: #f6e7b4;
-    --accent: var(--magenta-night);
+    color: var(--night-text);
+    --accent: var(--night-mark);
     visibility: hidden;
     clip-path: inset(0 0 100% 0);
     transition: clip-path 0.35s var(--ease), visibility 0s 0.35s;
@@ -631,14 +649,6 @@ html:not(.js) .with-form {
   #menu-toggle {
     padding-inline: 0.85rem;
   }
-  #motion-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 .baseline-mark {
   display: inline-block;
@@ -655,7 +665,6 @@ html:not(.js) .with-form {
     --text: #000;
     --text-soft: #333;
     --accent: #000;
-    --rule: #999;
   }
   html,
   body,
@@ -664,6 +673,7 @@ html:not(.js) .with-form {
     background: none !important;
   }
   .site-header,
+  .hero::before,
   .brief,
   .turn,
   .ring-controls,

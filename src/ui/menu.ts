@@ -14,6 +14,8 @@ export function setupMenu(): void {
   menu.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) set(false);
   });
+  // Both open below the header, so one makes way for the other.
+  document.querySelector('#colours-toggle')?.addEventListener('click', () => set(false));
   header.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !header.hasAttribute('data-open')) return;
     set(false);

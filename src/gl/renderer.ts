@@ -5,6 +5,7 @@ import { PASSAGE_LENGTH } from '../forms/passage';
 import type { FormData } from '../forms/strokes';
 import { ROLL_HEIGHT } from '../forms/vessel';
 import type { Frame } from '../motion/score';
+import type { Theme } from '../theme/store';
 import { CompositePass, type QuietZone } from './composite';
 import { createTarget, openContext, programsReady, type GL, type Program, type Target } from './context';
 import { FluidPass, compileFluid, type Stroke } from './fluid';
@@ -30,6 +31,7 @@ export interface Live {
   readonly sheets: readonly SheetPose[];
   readonly mouth: readonly [number, number];
   readonly plumb: PlumbPose;
+  readonly theme: Theme;
 }
 
 /** What is known about the device before it has drawn anything. */
@@ -234,6 +236,7 @@ export class Renderer {
         dissolve: frame.dissolve,
         heel: live.heel,
       },
+      live.theme.palette,
       ink.texture,
       this.#fluid,
       this.#letters,
@@ -245,8 +248,8 @@ export class Renderer {
     );
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (live.sheets.length) this.sheets.draw(live.sheets, this.#width, this.#height, frame.night, live.mouth);
-    this.#plumb.draw(live.plumb, this.#width, this.#height, frame.gate.half > this.#width * 0.7 ? 0 : frame.night);
+    if (live.sheets.length) this.sheets.draw(live.sheets, this.#width, this.#height, frame.night, live.mouth, live.theme.sheets);
+    this.#plumb.draw(live.plumb, this.#width, this.#height, frame.gate.half > this.#width * 0.7 ? 0 : frame.night, live.theme.palette);
     gl.disable(gl.BLEND);
   }
 
