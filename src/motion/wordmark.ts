@@ -2,11 +2,15 @@ import type { Stroke } from '../gl/fluid';
 import type { LettersSource } from '../gl/letters';
 import { clamp } from '../gl/math';
 
+/** The liquid ends about this far from a line of text: see "dry" in src/gl/composite.ts. */
+const CLEAR_OF_TEXT = 14;
+
 /** Finds the heading's exact place and type, so the canvas can print over it without a jump. */
 export function readWordmark(element: HTMLElement): LettersSource | null {
   const pin = element.closest<HTMLElement>('.pin');
+  const next = element.parentElement?.querySelector<HTMLElement>('.wordmark-rest');
   const context = document.createElement('canvas').getContext('2d');
-  if (!pin || !context) return null;
+  if (!pin || !next || !context) return null;
   const mark = document.createElement('span');
   mark.className = 'baseline-mark';
   element.append(mark);
@@ -23,6 +27,9 @@ export function readWordmark(element: HTMLElement): LettersSource | null {
     baseline: line.bottom - frame.top,
     width: box.width,
     capHeight: context.measureText('N').actualBoundingBoxAscent,
+    ceiling: Number.parseFloat(getComputedStyle(pin).paddingTop) || 0,
+    // Not its box on screen: that moves while the line fades.
+    floor: next.offsetTop - CLEAR_OF_TEXT,
   };
 }
 

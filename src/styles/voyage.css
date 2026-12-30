@@ -77,6 +77,10 @@
 [data-motion='on'] .hero .pin {
   padding: var(--header) var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
 }
+/* A finger that crosses the name parts the surface. Left to the browser, the same swipe goes back a page. On a page that has been zoomed in, it has to move the page. */
+[data-motion='on']:not([data-zoomed]) .hero .pin {
+  touch-action: pan-y pinch-zoom;
+}
 /* The canvas prints the wordmark once it is ready; the heading stays for everyone else. */
 [data-motion='on'][data-letters] .wordmark-name {
   color: transparent;

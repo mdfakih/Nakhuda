@@ -47,6 +47,75 @@ test('keeps text readable by assistive technology before its scene arrives', asy
   `);
 });
 
+test('the whole name leaves together on scroll', async ({ page }) => {
+  await openMoving(page, '/', { asked: true });
+  const rest = page.locator('.wordmark-rest');
+  await goTo(page, 'hero', 0);
+  await expect(rest).toHaveCSS('opacity', '1');
+  // By now the canvas has let the large name crumble.
+  await goTo(page, 'hero', 0.5);
+  await expect(rest).toHaveCSS('opacity', '0');
+});
+
+/** Share of dark points on the canvas in a strip above the Latin name. The map is light there until the surface is parted. */
+const darkAboveName = (page: Page): Promise<number> =>
+  page.evaluate(async () => {
+    const chart = document.querySelector<HTMLCanvasElement>('#chart')!;
+    const name = document.querySelector('#wordmark')!.getBoundingClientRect();
+    const scale = chart.width / innerWidth;
+    const copy = Object.assign(document.createElement('canvas'), { width: 60, height: 8 });
+    const context = copy.getContext('2d')!;
+    // An idle page draws every other frame, and the canvas is empty in between.
+    for (let tries = 0; tries < 10; tries++) {
+      await new Promise(requestAnimationFrame);
+      context.drawImage(chart, name.left * scale, (name.top - name.height * 0.3) * scale, name.width * scale, name.height * 0.25 * scale, 0, 0, 60, 8);
+      const { data } = context.getImageData(0, 0, 60, 8);
+      if (data[3] === 255) return data.reduce((dark, value, i) => dark + (i % 4 === 0 && value < 90 ? 1 : 0), 0) / (60 * 8);
+    }
+    throw new Error('The canvas stayed empty');
+  });
+
+test('one swipe across the name uncovers the Urdu behind it, and the surface closes again', async ({ page }) => {
+  await openMoving(page, '/', { asked: true });
+  const name = (await page.locator('#wordmark').boundingBox())!;
+  const middle = name.y + name.height / 2;
+  await page.mouse.move(name.x + 4, middle);
+  await page.waitForTimeout(400);
+  expect(await darkAboveName(page)).toBeLessThan(0.25);
+  await page.mouse.move(name.x + name.width - 4, middle, { steps: 14 });
+  await expect.poll(() => darkAboveName(page), { intervals: [50] }).toBeGreaterThan(0.6);
+  await expect.poll(() => darkAboveName(page), { timeout: 8000 }).toBeLessThan(0.25);
+});
+
+test('a finger that crosses the name does not leave the page', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Touch is sent through the Chrome debugger');
+  await page.goto('/legal/');
+  await openMoving(page, '/', { asked: true });
+  const name = (await page.locator('#wordmark').boundingBox())!;
+  const y = name.y + name.height / 2;
+  await page.evaluate(() => addEventListener('pointercancel', () => { document.documentElement.dataset.taken = ''; }));
+  const debug = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => debug.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+  await touch('touchStart', name.x + 20);
+  for (let i = 1; i <= 16; i++) await touch('touchMove', name.x + 20 + i * 19);
+  await touch('touchEnd');
+  await page.waitForTimeout(800);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-taken');
+});
+
+test('a page that has been zoomed in can be moved sideways over the name', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'The zoom is set through the Chrome debugger');
+  await openMoving(page, '/', { asked: true });
+  const pin = page.locator('.hero .pin');
+  await expect(pin).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+  const debug = await page.context().newCDPSession(page);
+  await debug.send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+  await expect(pin).toHaveCSS('touch-action', 'auto');
+  await debug.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  await expect(pin).toHaveCSS('touch-action', 'pan-y pinch-zoom');
+});
+
 test('Tab brings a hidden panel into view', async ({ page }) => {
   await openMoving(page, '/', { asked: true });
   const turn = page.getByRole('button', { name: 'Turn over for the register entry' }).first();

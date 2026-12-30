@@ -67,6 +67,8 @@ void main() {
 const ROWS = 132;
 const PRESSURE_ROUNDS = 7;
 const SETTLE_SECONDS = 5;
+/** Share of the opening that is still there a sixtieth of a second later. It closes in about two seconds. */
+const OPEN_KEPT = 0.99;
 
 export interface Stroke {
   readonly from: readonly [number, number];
@@ -181,7 +183,7 @@ export class FluidPass {
     const frames = dt * 60;
     this.#run(programs.advect, this.#field, () => {
       gl.uniform1f(programs.advect.at('uStep'), dt);
-      gl.uniform1f(programs.advect.at('uFade'), 0.984 ** frames);
+      gl.uniform1f(programs.advect.at('uFade'), OPEN_KEPT ** frames);
       gl.uniform1f(programs.advect.at('uDrag'), 0.975 ** frames);
     });
     if (this.#quiet >= SETTLE_SECONDS) {

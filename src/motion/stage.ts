@@ -19,6 +19,7 @@ import { introductionGone, poseSheets } from './pages';
 import { measureScreen, plainScreen, type Screen } from './room';
 import { Scenes } from './scenes';
 import { STAGE_COUNT, createScore, type Frame, type SceneName } from './score';
+import { swipeStroke } from './swipe';
 import { Turntable } from './turntable';
 import { greetingStroke, readWordmark } from './wordmark';
 
@@ -27,6 +28,10 @@ const IDLE_SECONDS = 7;
 /** Milliseconds without a further resize before the canvas is laid out again. */
 const RESIZE_PAUSE = 140;
 const GREETING_SECONDS = 1.5;
+/** Progress of the first scene at which too little is left of the name to uncover it in Urdu. */
+const NAME_GONE = 0.3;
+/** Page scale from which a visitor counts as having zoomed in with two fingers. */
+const ZOOMED = 1.05;
 const LAST_FORM = 'sea';
 
 /** Lets the browser paint, and answer the visitor, between two pieces of work. */
@@ -98,6 +103,7 @@ export class Stage {
   #focused: EventTarget | null = null;
   #skip = false;
   #greeted = false;
+  #nameHeight = 0;
   #drawingsAsked = false;
 
   constructor(private readonly options: StageOptions) {}
@@ -210,6 +216,7 @@ export class Stage {
     const changed = this.#scenes.measure(innerHeight);
     if (findAgain && changed) this.#jump(findAgain());
     this.#header.measure();
+    this.#nameHeight = this.#wordmark.offsetHeight;
     this.#form = { top: this.#contactTitle.getBoundingClientRect().top + scrollY, right: this.#contact.getBoundingClientRect().right };
     this.#score = createScore(this.#scenes.at, this.#screen);
     if (this.#born === 0 || (same && !force)) return;
@@ -409,6 +416,9 @@ export class Stage {
       if (touch) this.#stir(touch.clientX, touch.clientY, false);
     }, { passive: true, signal });
     addEventListener('touchend', () => { this.#pointer = null; }, { passive: true, signal });
+    const noteZoom = (): void => { document.documentElement.toggleAttribute('data-zoomed', (visualViewport?.scale ?? 1) > ZOOMED); };
+    visualViewport?.addEventListener('resize', noteZoom, { signal });
+    noteZoom();
     this.options.canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
       this.options.onFail(new Error('The graphics context was lost'));
@@ -427,15 +437,8 @@ export class Stage {
     const { at } = this.#scenes;
     const calm = this.#scroll > at('stages', 0) - innerHeight * 0.5 && this.#scroll < at('contact', 0.2);
     if (!last || now - last.at > 140 || calm) return;
-    const [dx, dy] = [x - last.x, y - last.y];
-    const far = Math.hypot(dx, dy);
-    if (far < 1) return;
-    this.#renderer?.splash({
-      from: [last.x / width, 1 - last.y / height],
-      to: [x / width, 1 - y / height],
-      force: [clamp(dx * 5.5, -260, 260), clamp(-dy * 5.5, -260, 260)],
-      dye: Math.min(0.55, 0.12 + far * 0.012),
-      radius: mix(0.05, 0.1, clamp(far / 70)),
-    });
+    if (Math.hypot(x - last.x, y - last.y) < 1) return;
+    const name = this.#scroll < at('hero', NAME_GONE) ? this.#nameHeight : null;
+    this.#renderer?.splash(swipeStroke(last, { x, y }, this.#screen, name));
   }
 }

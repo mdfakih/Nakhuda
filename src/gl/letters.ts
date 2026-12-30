@@ -54,6 +54,17 @@ export interface LettersSource {
   readonly baseline: number;
   readonly width: number;
   readonly capHeight: number;
+  /** The Urdu word has to stand between these two heights, in CSS px. Below them the liquid keeps off the next line of text. */
+  readonly ceiling: number;
+  readonly floor: number;
+}
+
+/** Where the Urdu word goes: about the middle of the Latin one, but clear of the text above and below. */
+export function urduPlace({ x, baseline, width, capHeight, ceiling, floor }: LettersSource, boxWidth: number, boxHeight: number): { readonly left: number; readonly top: number; readonly scale: number } {
+  const height = Math.max(1, Math.min(capHeight * 2.5, floor - ceiling, (width * 0.94 * boxHeight) / boxWidth));
+  const scale = height / boxHeight;
+  const middle = baseline - capHeight / 2 - height * 0.52;
+  return { left: x + width / 2 - (boxWidth * scale) / 2, top: Math.min(middle, floor - height), scale };
 }
 
 function paint(source: LettersSource, width: number, height: number): HTMLCanvasElement {
@@ -74,11 +85,10 @@ function paint(source: LettersSource, width: number, height: number): HTMLCanvas
     context.fillText(letter, x, source.baseline);
     x += context.measureText(letter).width + source.spacing;
   }
-  // The Urdu word shares the Latin word's centre. It is far larger, so a stroke anywhere on the name uncovers part of it.
+  // The Urdu word is far larger than the Latin one, so a stroke anywhere on the name uncovers part of it.
   const [, , boxWidth = 1, boxHeight = 1] = wordPath.viewBox.split(' ').map(Number);
-  const urduHeight = Math.min(source.capHeight * 2.5, source.baseline * 0.98, (source.width * 0.94 * boxHeight) / boxWidth);
-  const fit = urduHeight / boxHeight;
-  context.translate(source.x + source.width / 2 - (boxWidth * fit) / 2, source.baseline - source.capHeight / 2 - urduHeight * 0.52);
+  const { left, top, scale: fit } = urduPlace(source, boxWidth, boxHeight);
+  context.translate(left, top);
   context.scale(fit, fit);
   context.fillStyle = '#0f0';
   context.fill(new Path2D(wordPath.d));
