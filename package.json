@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:host": "node scripts/build-host.mjs",
+    "build:host": "node scripts/build-host.mjs classic",
     "preview": "vite preview",
     "preview:complete": "node scripts/preview-complete.mjs",
     "test": "node scripts/run.mjs vitest run",
@@ -22,7 +22,14 @@
     "drawings": "node scripts/drawings/build.mjs",
     "pictures": "node scripts/build-pictures.mjs",
     "preflight": "node scripts/preflight.mjs",
-    "release": "npm run preflight && npm run check && npm run build"
+    "release": "npm run preflight && npm run check && npm run build",
+    "classic": "vite --config classic/vite.config.ts",
+    "classic:build": "vite build --config classic/vite.config.ts",
+    "classic:test": "node scripts/run.mjs playwright test --config classic/playwright.config.ts",
+    "classic:fonts": "node scripts/classic/fonts.mjs",
+    "classic:drawings": "node scripts/classic/drawings.mjs",
+    "classic:pictures": "node scripts/classic/pictures.mjs",
+    "release:classic": "npm run preflight && npm run check && npm run classic:build"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

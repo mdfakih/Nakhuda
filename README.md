@@ -27,6 +27,28 @@ npm run preview:complete  # the same site with made-up contact details, on port 
 
 To test Firefox and Safari's engine as well, run `npx playwright install firefox webkit` once, then set `ALL_BROWSERS=1` for `npm run test:e2e`.
 
+## Two designs
+
+This branch, `classic`, holds a second design for the practice to compare with the moving one. Hosts that build this branch publish the classic design. `main` publishes the moving one.
+
+| | Moving design | Classic design |
+| --- | --- | --- |
+| Pages | `index.html` and the folders beside it | `classic/` |
+| Look | Bhiwandi's streets on a canvas, in four chart colours | Plain pages in black and dark red, set in Besley |
+| Work on it | `npm run dev` | `npm run classic` |
+| Browser tests | `npm run test:e2e` | `npm run classic:test` |
+| Release | `npm run release` | `npm run release:classic` |
+
+Both read the same facts from `src/content/practice.json`, and share the contact form, the security headers and the unit tests. The word after `build-host.mjs` in the script `build:host` of `package.json` decides which design a host publishes: `classic` or `moving`.
+
+The classic site has no motion and stores nothing. Its drawings come from the same generators as the other design, printed in two inks:
+
+- `npm run classic:drawings` draws the street on the cover and the two projects, and reprints the condition diagrams.
+- `npm run classic:fonts` cuts the font files down to the letters in use.
+- `npm run classic:pictures` renders the stage sheets, icons and the sharing picture with the installed Chrome. Run it last. `npm run classic:pictures -- share icons` makes only those.
+
+The colours are in `scripts/classic/inks.mjs` and `classic/styles/tokens.css`, and a test checks that they agree. The project drawings show one window for each unit on the register. They are not likenesses, and every page that shows them says so.
+
 ## Where facts live
 
 `src/content/practice.json` holds every fact about the practice: registration number, phone, email, address, web address, and whether each project has been confirmed. Pages read it at build time. An empty fact is left out of the page.

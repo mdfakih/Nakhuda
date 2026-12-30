@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact | {{practice.name}}</title>
+  <meta name="description" content="Phone, email and office of Nakhuda and Associates, architects in Bhiwandi, and a form that writes your message for you to send.">
+  <meta property="og:title" content="Contact | {{practice.name}}">
+  <meta property="og:description" content="Phone, email and office of Nakhuda and Associates, architects in Bhiwandi, and a form that writes your message for you to send.">
+  <!-- @include head -->
+</head>
+<body>
+<!-- @include header -->
+<main id="main" tabindex="-1">
+  <header class="page-head">
+    <h1>Contact</h1>
+    <!-- @if practice.samples -->
+    <p class="intro">Not all of these details are real yet.</p>
+    <!-- @endif -->
+    <dl class="facts contact-facts">
+      <!-- @if practice.phone -->
+      <div><dt>Phone</dt><dd><a href="tel:{{practice.phoneLink}}">{{practice.phone}}</a></dd></div>
+      <!-- @endif -->
+      <!-- @if practice.email -->
+      <div><dt>Email</dt><dd><a href="mailto:{{practice.email}}">{{practice.email}}</a></dd></div>
+      <!-- @endif -->
+      <div><dt>Office</dt><dd><!-- @if practice.address -->{{practice.address}}<br><!-- @endif -->{{practice.locality}}<!-- @if practice.postcode --> {{practice.postcode}}<!-- @endif --></dd></div>
+      <!-- @if practice.hours -->
+      <div><dt>Open</dt><dd>{{practice.hours}}</dd></div>
+      <!-- @endif -->
+    </dl>
+  </header>
+  <section class="band write" id="write" aria-labelledby="write-title" hidden>
+    <div>
+      <h2 id="write-title">Start with the plot</h2>
+      <p class="intro">Say where it is and what you have in mind. The form writes a message for you to send yourself. This website does not receive it or keep a copy.</p>
+    </div>
+    <!-- @include brief-form -->
+  </section>
+  <noscript><p class="note band-end">The contact form needs scripts, and they are switched off in this browser. Please call or write to the practice.</p></noscript>
+</main>
+<!-- @include footer -->
+</body>
+</html>

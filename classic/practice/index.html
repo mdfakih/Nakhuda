@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The practice | {{practice.name}}</title>
+  <meta name="description" content="Nakhuda and Associates is the practice of architect Wasiq Nisar Ahmed Nakhuda in Bhiwandi. What the name means, and what the town asks of a building.">
+  <meta property="og:title" content="The practice | {{practice.name}}">
+  <meta property="og:description" content="Nakhuda and Associates is the practice of architect Wasiq Nisar Ahmed Nakhuda in Bhiwandi. What the name means, and what the town asks of a building.">
+  <!-- @include head -->
+</head>
+<body>
+<!-- @include header -->
+<main id="main" tabindex="-1">
+  <header class="page-head">
+    <h1>The practice</h1>
+    <p class="statement">Nakhuda and Associates is the practice of architect Wasiq Nisar Ahmed Nakhuda. It works from Bhiwandi, in Thane district.</p>
+    <dl class="facts">
+      <div><dt>Architect</dt><dd>{{practice.principal}}</dd></div>
+      <!-- @if practice.coaNumber -->
+      <div><dt>Council of Architecture registration</dt><dd>{{practice.coaNumber}}</dd></div>
+      <!-- @endif -->
+      <div><dt>On the MahaRERA register</dt><dd><a href="/projects/suncity-orion/">Suncity Orion</a>, <a href="/projects/royal-enclave/">Royal Enclave</a></dd></div>
+      <div><dt>Conduct</dt><dd>Architects (Professional Conduct) Regulations, 1989</dd></div>
+    </dl>
+  </header>
+  <section class="band architect" aria-labelledby="word">
+    <svg viewBox="0 0 1500 916" role="img" aria-label="Nakhuda, written in Urdu"><use href="/brand/word.svg#word"></use></svg>
+    <div>
+      <h2 id="word">A nakhuda is the master of a vessel.</h2>
+      <p>The word is Persian. <i lang="fa-Latn">Nāv</i> is a boat and <i lang="fa-Latn">khudā</i> is its master: the person who sets the course and answers for everyone aboard.</p>
+    </div>
+  </section>
+  <section class="band" aria-labelledby="town">
+    <h2 id="town">What Bhiwandi asks of a building</h2>
+    <p class="intro">Eight local conditions that shape a design here.</p>
+    <ul class="conditions">
+      <li><img src="/drawings/condition-rain.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>Rain</h3><p>Thane averages about 2,480 mm a year, nearly all of it from June to October. Slopes, overhangs and drains are drawn before finishes.</p></li>
+      <li><img src="/drawings/condition-sun.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>West sun</h3><p>Afternoon sun strikes a west wall low and hot. Fins, deep sills or a stair on that side keep the bedrooms cool.</p></li>
+      <li><img src="/drawings/condition-looms.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>Looms</h3><p>This is a weaving town. Power looms send sound and vibration through shared walls, so homes next door need mass and a gap.</p></li>
+      <li><img src="/drawings/condition-creek.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>The river</h3><p>The Kamvari runs through town and rises in the monsoon. Plinth height answers to the water first and the road second.</p></li>
+      <li><img src="/drawings/condition-lanes.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>Narrow lanes</h3><p>In the old quarters a lane may not admit a truck. How material reaches the plot is part of the design.</p></li>
+      <li><img src="/drawings/condition-light.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>Borrowed light</h3><p>A long plot with walls on both sides gets light only at its ends. A court or shaft brings it to the middle.</p></li>
+      <li><img src="/drawings/condition-damp.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>Damp air</h3><p>Humid air finds steel through thin concrete. Cover, drips and sound plaster decide how a building ages.</p></li>
+      <li><img src="/drawings/condition-rules.svg" alt="" width="480" height="300" loading="lazy" decoding="async"><h3>The rule book</h3><p>State development rules fix margins, height and floor area. We map what they allow before we sketch.</p></li>
+    </ul>
+  </section>
+</main>
+<!-- @include footer -->
+</body>
+</html>

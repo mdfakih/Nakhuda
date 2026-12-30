@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { STEPS, main, toPreview } from '../../scripts/build-host.mjs';
+import { STEPS, main, stepsFor, toPreview } from '../../scripts/build-host.mjs';
 import { findGaps } from '../../scripts/preflight.mjs';
 
 vi.mock('node:child_process', async (original) => ({ ...(await original<typeof import('node:child_process')>()), spawnSync: vi.fn(() => ({ status: 7 })) }));
@@ -116,7 +116,52 @@ describe('the release step', () => {
     expect(await STEPS.release()).toBe(1);
     const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> };
     expect(scripts.release).toBe('npm run preflight && npm run check && npm run build');
-    expect(scripts['build:host']).toBe('node scripts/build-host.mjs');
+    expect(scripts['build:host']).toBe('node scripts/build-host.mjs classic');
+  });
+});
+
+describe('the choice of design', () => {
+  it('releases each design with its own command, behind the same gate', async () => {
+    vi.mocked(spawnSync).mockClear();
+    await stepsFor('classic').release();
+    await stepsFor().release();
+    expect(vi.mocked(spawnSync).mock.calls.map(([command]) => command)).toEqual(['npm run release:classic', 'npm run release']);
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> };
+    expect(scripts['release:classic']).toBe('npm run preflight && npm run check && npm run classic:build');
+  });
+
+  it('stops at a design it does not know', () => {
+    for (const name of ['modern', 'toString']) expect(() => stepsFor(name)).toThrow(/moving, classic/);
+  });
+});
+
+describe('the classic design, built as a host builds it', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'classic-'));
+  const read = (file: string) => readFileSync(join(outDir, file), 'utf8');
+
+  beforeAll(async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await stepsFor('classic').preview(toPreview(open, 'classic.vercel.app'), { logLevel: 'silent', build: { outDir, emptyOutDir: true } });
+  });
+  afterAll(() => {
+    vi.restoreAllMocks();
+    delete process.env.PRACTICE_RECORD;
+    rmSync(outDir, { recursive: true, force: true });
+  });
+
+  it('names the samples on every page, keeps them from machines and stays out of search', () => {
+    for (const file of ['index.html', 'projects/index.html', 'projects/suncity-orion/index.html', 'practice/index.html', 'stages/index.html', 'contact/index.html', 'legal/index.html', '404.html']) {
+      expect(read(file), file).toContain('These details are samples: registration number, phone');
+      expect(read(file), file).toContain('content="noindex"');
+      expect(read(file), file).not.toMatch(/ld\+json|preview/i);
+    }
+    expect(read('index.html')).toContain('content="https://classic.vercel.app/brand/share.jpg"');
+    expect(existsSync(join(outDir, 'sitemap.xml'))).toBe(false);
+  });
+
+  it('ships nothing of the map, whose licence asks for a credit that this design does not carry', () => {
+    expect(existsSync(join(outDir, 'brand/town.png'))).toBe(false);
+    expect(read('index.html')).not.toContain('OpenStreetMap');
   });
 });
 

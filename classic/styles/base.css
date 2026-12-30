@@ -1,0 +1,136 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* Nothing changes up to full HD. Beyond it, text and everything measured in rem grow with the screen. */
+  font-size: clamp(100%, 62.5% + 0.3125vw, 150%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: #fff;
+}
+body {
+  margin: 0;
+  color: var(--black);
+  background: #fff;
+  font: 400 var(--text) / 1.6 var(--type);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--heading-1);
+  line-height: 1.04;
+}
+h2 {
+  font-size: var(--heading-2);
+}
+h3 {
+  font-size: var(--heading-3);
+}
+p {
+  text-wrap: pretty;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--mark);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+}
+a:hover {
+  text-decoration-thickness: 3px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+main:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--madder);
+  color: #fff;
+}
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  color: var(--black);
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+@media print {
+  .site-nav,
+  .skip,
+  .write,
+  .other,
+  .footer-end nav {
+    display: none !important;
+  }
+  body,
+  body * {
+    color: #000 !important;
+    background: none !important;
+  }
+  .cover img {
+    display: none;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  li,
+  figure,
+  .facts > div {
+    break-inside: avoid;
+  }
+}

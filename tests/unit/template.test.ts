@@ -176,6 +176,14 @@ describe('sitePages in a real build', () => {
     expect(read('index.html')).toContain('<title>x</title>');
   });
 
+  it('takes a partial from the first folder that has it', async () => {
+    write('own/header.html', '<b>own header</b>');
+    write('partials/form.html', '<b>shared form</b>');
+    write('index.html', page('<!-- @include header --><!-- @include form -->'));
+    await build({ root, configFile: false, logLevel: 'silent', plugins: [sitePages(root, undefined, ['own', 'partials'])], build: { emptyOutDir: true, rolldownOptions: { input: join(root, 'index.html') } } });
+    expect(read('index.html')).toContain('<b>own header</b><b>shared form</b>');
+  });
+
   it('stops on a page that names an unknown fact', async () => {
     write('privacy/index.html', page('{{practice.fax}}'));
     await expect(run({})).rejects.toThrow(/practice\.fax/);

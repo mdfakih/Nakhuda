@@ -115,17 +115,18 @@ const addressTags = (address: string): HtmlTagDescriptor[] => [
 /** For drafts. The 404 page always carries its own. */
 const HIDE_FROM_SEARCH: HtmlTagDescriptor = { tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' };
 
-export function sitePages(root: string, practiceRecord = 'src/content/practice.json'): Plugin {
+/** `partialFolders` are searched in order, so a design can replace some shared parts and keep the rest. */
+export function sitePages(root: string, practiceRecord = 'src/content/practice.json', partialFolders: readonly string[] = ['partials']): Plugin {
   const record = resolve(root, practiceRecord);
-  const partials = resolve(root, 'partials');
+  const folders = partialFolders.map((folder) => resolve(root, folder));
   const now = new Date();
   const date = now.toISOString().slice(0, 10);
   const seen = new Set<string>();
   let draft = false;
   const practice = (): PracticeFacts & Record<string, unknown> => JSON.parse(readFileSync(record, 'utf8'));
   const partial = (name: string): string | undefined => {
-    const file = resolve(partials, `${name}.html`);
-    return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
+    const file = folders.map((folder) => resolve(folder, `${name}.html`)).find((candidate) => existsSync(candidate));
+    return file ? readFileSync(file, 'utf8') : undefined;
   };
 
   return {
@@ -136,9 +137,9 @@ export function sitePages(root: string, practiceRecord = 'src/content/practice.j
       if (open) config.logger.warn(`Draft build: ${open} client facts or approvals still open. Run "npm run preflight" for the list.`);
     },
     configureServer(server) {
-      server.watcher.add([partials, record]);
+      server.watcher.add([...folders, record]);
       server.watcher.on('change', (file) => {
-        if (resolve(file).startsWith(partials) || resolve(file) === record) server.ws.send({ type: 'full-reload' });
+        if (folders.some((folder) => resolve(file).startsWith(folder)) || resolve(file) === record) server.ws.send({ type: 'full-reload' });
       });
     },
     transformIndexHtml: {

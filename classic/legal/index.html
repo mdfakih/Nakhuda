@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal | {{practice.name}}</title>
+  <meta name="description" content="Professional notice, registration, where the project figures come from, and the licences behind the typefaces.">
+  <meta property="og:title" content="Legal | {{practice.name}}">
+  <meta property="og:description" content="Professional notice, registration, where the project figures come from, and the licences behind the typefaces.">
+  <!-- @include head -->
+</head>
+<body>
+<!-- @include header -->
+<main id="main" tabindex="-1" class="reading">
+  <h1>Legal</h1>
+  <p>Last updated <time datetime="2026-12-30">30 December 2026</time>.</p>
+
+  <h2>Professional notice</h2>
+  <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes the practice and its work for people who are looking for that information. It is not an advertisement, an offer or a promise of any result.</p>
+  <p>The Architects (Professional Conduct) Regulations, 1989 limit how architects in India may publicise their services. The practice follows them, so you will find no testimonials, rankings or special offers here.</p>
+
+  <h2>Registration</h2>
+  <p>Under section 37 of the Architects Act, 1972, only an architect registered with the Council of Architecture, or a firm of architects, may use the title.</p>
+  <!-- @if practice.coaNumber -->
+  <p>{{practice.principal}} is registered under number {{practice.coaNumber}}. The <a href="https://www.coa.gov.in/">Council of Architecture</a> keeps the register.</p>
+  <!-- @endif -->
+  <!-- @unless practice.coaNumber -->
+  <p>The registration number of {{practice.principal}} will be printed here before this site opens to the public. The <a href="https://www.coa.gov.in/">Council of Architecture</a> keeps the register.</p>
+  <!-- @endif -->
+
+  <h2>Project figures</h2>
+  <p>The project figures come from the public register of the Maharashtra Real Estate Regulatory Authority (MahaRERA). We read them in December 2026 on websites that republish the register. Entries change, so check the current one at <a href="https://maharera.maharashtra.gov.in/">maharera.maharashtra.gov.in</a>, using the registration number shown beside each project.</p>
+  <p>The practice appears in these entries as architect. It does not sell homes, and nothing on this site is an offer or an invitation to buy one.</p>
+
+  <h2>Drawings</h2>
+  <p>The drawings are diagrams. The project drawings count what the register lists, with one window for each unit, and are not likenesses of the buildings. The register does not say how many floors Suncity Orion has, or how the units of Royal Enclave are divided between its buildings, so the drawings only arrange the count. The street on the home page is imaginary, and the seven stage drawings show a building invented to explain the process. Do not build from any of them.</p>
+  <p>Nothing here is advice about your own plot. For that, an architect or engineer has to see the site.</p>
+
+  <h2>Copyright and licences</h2>
+  <p>Text and drawings © {{build.year}} {{practice.name}}. The typefaces belong to others, and all are under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>:</p>
+  <ul>
+    <li>Besley, for all text: © 2020 The Besley Project Authors.</li>
+    <li>Commissioner, for the lettering on the stage drawings: © 2019 The Commissioner Project Authors.</li>
+    <li>Gulzar, for the name in Urdu: © 2021 The Gulzar Project Authors.</li>
+  </ul>
+
+  <h2>Law</h2>
+  <p>Indian law governs the use of this site.</p>
+</main>
+<!-- @include footer -->
+</body>
+</html>

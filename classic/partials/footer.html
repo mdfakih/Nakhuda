@@ -1,0 +1,37 @@
+<footer class="site-footer">
+  <div class="footer-main">
+    <p class="footer-name">{{practice.name}}</p>
+    <dl class="footer-contact">
+      <!-- @if practice.phone -->
+      <div><dt>Phone</dt><dd><a href="tel:{{practice.phoneLink}}">{{practice.phone}}</a></dd></div>
+      <!-- @endif -->
+      <!-- @if practice.email -->
+      <div><dt>Email</dt><dd><a href="mailto:{{practice.email}}">{{practice.email}}</a></dd></div>
+      <!-- @endif -->
+      <div><dt>Office</dt><dd><!-- @if practice.address -->{{practice.address}}, <!-- @endif -->{{practice.locality}}<!-- @if practice.postcode --> {{practice.postcode}}<!-- @endif --></dd></div>
+      <!-- @if practice.hours -->
+      <div><dt>Open</dt><dd>{{practice.hours}}</dd></div>
+      <!-- @endif -->
+    </dl>
+  </div>
+  <div class="footer-notice">
+    <!-- @if practice.samples -->
+    <p>These details are samples: {{practice.samples}}.</p>
+    <!-- @endif -->
+    <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes its work for people who are looking for that information. It is not an advertisement or an offer. The practice follows the Architects (Professional Conduct) Regulations, 1989.</p>
+    <!-- @if practice.coaNumber -->
+    <p>{{practice.principal}}, Council of Architecture registration {{practice.coaNumber}}.</p>
+    <!-- @endif -->
+  </div>
+  <div class="footer-end">
+    <p>© {{build.year}} {{practice.name}}</p>
+    <nav aria-label="Legal">
+      <ul>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/legal/">Legal</a></li>
+        <li><a href="/accessibility/">Accessibility</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>

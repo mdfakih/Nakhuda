@@ -6,6 +6,7 @@
 | Choice of roads | the `ROAD` filter in `scripts/build-city.mjs` | © 2020–2026 Andrei Kashcha, [city-roads](https://github.com/anvaka/city-roads) | MIT, below |
 | Commissioner typeface | `public/fonts/`, `data/fonts/Commissioner.ttf` | © 2019 The Commissioner Project Authors | [SIL Open Font License 1.1](data/fonts/Commissioner-OFL.txt) |
 | Gulzar typeface | `data/fonts/Gulzar.ttf`; the word drawn from it in `src/data/word.bin` and `public/brand/word.svg` | © 2021 The Gulzar Project Authors | [SIL Open Font License 1.1](data/fonts/Gulzar-OFL.txt) |
+| Besley typeface | `classic/public/fonts/`, `data/fonts/Besley.ttf`, `data/fonts/Besley-Italic.ttf` | © 2020 The Besley Project Authors | [SIL Open Font License 1.1](data/fonts/Besley-OFL.txt) |
 
 Everything else here, the code, the texts and the drawings, has no open licence.
 
