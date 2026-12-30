@@ -67,8 +67,8 @@ void main() {
 const ROWS = 132;
 const PRESSURE_ROUNDS = 7;
 const SETTLE_SECONDS = 5;
-/** Share of the opening that is still there a sixtieth of a second later. It closes in about a second and a half. */
-const OPEN_KEPT = 0.985;
+/** Share of the opening that is still there a sixtieth of a second later. It closes in a little over a second. */
+const OPEN_KEPT = 0.98;
 
 export interface Stroke {
   readonly from: readonly [number, number];
