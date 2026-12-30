@@ -15,6 +15,12 @@ test('shows every way to reach the practice', async ({ page }) => {
   await expectAccessible(page);
 });
 
+test('the card of the practice has no half-empty row', async ({ page }) => {
+  await page.goto(`${SITE}/`);
+  const gap = await page.locator('.title-block').evaluate((card) => card.getBoundingClientRect().right - card.lastElementChild!.getBoundingClientRect().right);
+  expect(gap).toBeLessThan(4);
+});
+
 test('hands the message to WhatsApp or email, as the visitor chooses', async ({ page }) => {
   await page.goto(`${SITE}/`);
   await page.evaluate(() => {

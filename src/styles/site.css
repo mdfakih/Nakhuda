@@ -419,6 +419,10 @@ html:not([data-motion='on']) .turn {
 .title-block > .cell-wide {
   grid-column: span 3;
 }
+/* After two wide cells and rows of three, every third cell begins a row. If it is also the last, it is alone there. */
+.title-block > :last-child:nth-child(3n) {
+  grid-column: 1 / -1;
+}
 .title-block dt {
   font-size: 0.9375rem;
   color: #24444d;
