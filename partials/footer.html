@@ -1,7 +1,7 @@
 <footer class="site-footer">
   <div class="footer-notice">
-    <!-- @if practice.preview -->
-    <p><strong>This is a preview.</strong> The practice has not approved it yet.<!-- @if practice.samples --> These details are samples: {{practice.samples}}.<!-- @endif --></p>
+    <!-- @if practice.samples -->
+    <p>These details are samples: {{practice.samples}}.</p>
     <!-- @endif -->
     <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes its work for people who are looking for that information. It is not an advertisement or an offer. The practice follows the Architects (Professional Conduct) Regulations, 1989.</p>
     <!-- @if practice.coaNumber -->
@@ -15,6 +15,6 @@
       <li><a href="/accessibility/">Accessibility</a></li>
     </ul>
   </nav>
-  <p class="colophon">Streets and water: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database License. The map follows <a href="https://github.com/anvaka/city-roads">city-roads</a> by Andrei Kashcha, MIT licence. Typefaces: Commissioner and Gulzar, SIL Open Font License.</p>
+  <p class="colophon"><span class="colophon-more">Streets and water: </span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a><span class="colophon-more">, available under the Open Database License. The map follows <a href="https://github.com/anvaka/city-roads">city-roads</a> by Andrei Kashcha, MIT licence. Typefaces: Commissioner and Gulzar, SIL Open Font License.</span></p>
   <p class="copyright">© {{build.year}} {{practice.name}}</p>
 </footer>

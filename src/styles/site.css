@@ -601,6 +601,25 @@ html:not(.js) .with-form {
     margin-top: 0.75rem;
   }
 }
+/* On screens only: paper keeps every credit. */
+@media screen and (max-width: 860px) {
+  /*
+   * A phone has no room for a credit beside the map. The licence of the map still asks for one that can be read, so it
+   * stands in the footer, in the faintest ink that meets WCAG AA (4.6 to 1). The legal page has the rest.
+   */
+  .hero .credit,
+  .colophon-more {
+    display: none;
+  }
+  .colophon {
+    color: #84928b;
+    font-size: 0.75rem;
+  }
+  .colophon a {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+  }
+}
 @media (max-height: 640px) {
   .site-header {
     padding-block: 0.5rem;

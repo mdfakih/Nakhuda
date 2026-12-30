@@ -31,7 +31,7 @@ What Indian law and the usual web standards ask of this site, how it answers, an
 
 | Material | Licence | How the site meets it | Checked |
 | --- | --- | --- | --- |
-| Streets and water from OpenStreetMap | ODbL | Credit linked to openstreetmap.org/copyright beside the map, in the footer and on the legal page | Read |
+| Streets and water from OpenStreetMap | ODbL | Credit linked to openstreetmap.org/copyright in the footer and on the legal page, and beside the map on windows wider than 860 px. Phones show it small and faint in the footer. Do not remove that one | Read |
 | Road filter from city-roads | MIT | Author and licence credited on the legal page, licence text in `THIRD-PARTY.md` | Read |
 | Commissioner and Gulzar | SIL OFL 1.1 | Authors credited on the legal page. Commissioner's licence is published beside its files, in `public/fonts/OFL.txt`. Gulzar's font file is not part of the site: one word was drawn from its outlines. Both licences also lie in `data/fonts/` | Read |
 
@@ -49,4 +49,4 @@ The map shows one town, with no national boundary and no labelled sensitive site
 
 ## Before launch
 
-`npm run preflight` lists what is still open. `npm run release` refuses to build until the list is empty. Until then, a host that builds the site makes a preview: every page says so and names the details that are samples, and search engines are asked not to list it. The preview still names a real architect at a public address, so show it to the practice early and take it down if the practice objects.
+`npm run preflight` lists what is still open. `npm run release` refuses to build until the list is empty. Until then, a host that builds the site makes a preview: every page names the details that are samples, and search engines are asked not to list it. The pages do not say that the practice has yet to approve them, and they name a real architect at a public address, so show it to the practice early and take it down if the practice objects.

@@ -42,7 +42,7 @@ In a page or partial, use `{{practice.name}}`, `<!-- @include header -->`, and `
 
 ### The preview
 
-At the stage `preview`, `npm run build:host` fills open facts with samples from `scripts/build-host.mjs`, such as +91 00000 00000. A fact that you enter in `practice.json` replaces its sample, and one that looks wrong stops the build. Page titles start with "Preview:", the footer names the details that are samples, and search engines are asked not to list the site. The address is still public. To keep it private on Vercel, set Deployment Protection to "All Deployments".
+At the stage `preview`, `npm run build:host` fills open facts with samples from `scripts/build-host.mjs`, such as +91 00000 00000. A fact that you enter in `practice.json` replaces its sample, and one that looks wrong stops the build. No page calls itself a preview. The footer names the details that are samples, and search engines are asked not to list the site. The address is still public. To keep it private on Vercel, set Deployment Protection to "All Deployments".
 
 To see the preview on your own computer, run `npm run build:host`, then `npm run preview`.
 

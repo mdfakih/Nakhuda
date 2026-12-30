@@ -115,9 +115,6 @@ const addressTags = (address: string): HtmlTagDescriptor[] => [
 /** For drafts. The 404 page always carries its own. */
 const HIDE_FROM_SEARCH: HtmlTagDescriptor = { tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' };
 
-/** The name of the page is what a browser tab and a messenger show. */
-const markPreview = (html: string): string => html.replace(/<title>|<meta property="og:title" content="/g, '$&Preview: ');
-
 export function sitePages(root: string, practiceRecord = 'src/content/practice.json'): Plugin {
   const record = resolve(root, practiceRecord);
   const partials = resolve(root, 'partials');
@@ -155,8 +152,7 @@ export function sitePages(root: string, practiceRecord = 'src/content/practice.j
         const phoneLink = typeof facts.phone === 'string' ? facts.phone.replace(/[^\d+]/g, '') : null;
         const scope = { practice: { ...facts, preview, samples, phoneLink }, build: { date, year: date.slice(0, 4) } };
         const tags = [...(address ? addressTags(address) : []), ...(draft && !path.endsWith('404.html') ? [HIDE_FROM_SEARCH] : [])];
-        const text = renderTemplate(html, { scope, partial });
-        return { html: preview ? markPreview(text) : text, tags };
+        return { html: renderTemplate(html, { scope, partial }), tags };
       },
     },
     generateBundle() {

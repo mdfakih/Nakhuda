@@ -1,7 +1,7 @@
 /**
  * What Vercel and Netlify run: see build/security.ts and netlify.toml.
  * While "stage" in practice.json is "preview", this builds the site for the practice to look at. Facts that are still open
- * get samples, every page says that it is a preview, and search engines are asked to stay away.
+ * get samples, every page names them, and search engines are asked to stay away. No page says that it is a preview.
  * At "live" it runs the release gate instead, which knows no samples and fails when a fact is missing.
  * Usage: node scripts/build-host.mjs
  */

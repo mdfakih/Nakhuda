@@ -159,13 +159,13 @@ describe('sitePages in a real build', () => {
     for (const file of ['sitemap.xml', '.well-known/security.txt']) expect(existsSync(join(root, 'dist', file)), file).toBe(false);
   });
 
-  it('marks a preview on every page, and tells machines nothing that is made up', async () => {
+  it('keeps a preview out of search, and tells machines nothing that is made up', async () => {
     write('index.html', page('<!-- @if practice.preview -->Preview only<!-- @endif --><!-- @unless practice.preview -->Real<!-- @endif -->').replace('</head>', '<meta property="og:title" content="x"></head>'));
     await run({ email: 'sample@example.com', siteUrl: 'https://example.vercel.app', phone: '+91 00000 00000', preview: true });
     expect(read('index.html')).toContain('Preview only');
-    expect(read('index.html')).toContain('<meta property="og:title" content="Preview: x">');
+    expect(read('index.html')).toContain('<meta property="og:title" content="x">');
     for (const file of ['index.html', 'privacy/index.html']) {
-      expect(read(file), file).toContain('<title>Preview: x</title>');
+      expect(read(file), file).toContain('<title>x</title>');
       expect(read(file), file).toContain('<meta name="robots" content="noindex">');
       expect(read(file), file).not.toContain('canonical');
     }

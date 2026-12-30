@@ -46,6 +46,15 @@ test('nothing is hidden by the notch of a phone held sideways', async ({ page, b
   expect(Math.min(...edges)).toBeGreaterThanOrEqual(notch);
 });
 
+test('on a phone the map is credited once, in the footer', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto('/');
+  await expect(page.locator('.hero .credit')).toBeHidden();
+  await expect(page.locator('.colophon-more:visible')).toHaveCount(0);
+  // The licence of the map asks for this one, so it is small but has to stay.
+  await expect(page.locator('.colophon').getByRole('link', { name: 'OpenStreetMap contributors' })).toBeVisible();
+});
+
 test('a tapped button does not stay highlighted', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'A finger leaves no pointer behind that could move away');
   await page.emulateMedia({ reducedMotion: 'reduce' });

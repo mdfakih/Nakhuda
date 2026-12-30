@@ -136,10 +136,10 @@ describe('the preview step, with the real pages', () => {
     rmSync(outDir, { recursive: true, force: true });
   });
 
-  it('says on every page that it is a preview', () => {
+  it('names the samples on every page, and nowhere calls itself a preview', () => {
     for (const file of PAGES) {
-      expect(read(file), file).toContain('<title>Preview: ');
-      expect(read(file), file).toMatch(/<strong>This is a preview\.<\/strong>.*samples: registration number, phone/s);
+      expect(read(file), file).toContain('These details are samples: registration number, phone');
+      expect(read(file), file).not.toMatch(/preview/i);
       expect(read(file), file).toContain('content="noindex"');
     }
   });
@@ -155,7 +155,6 @@ describe('the preview step, with the real pages', () => {
   it('calls nothing a sample once every fact is there', async () => {
     const known = { coaNumber: 'CA/2001/12345', phone: '+91 98765 43210', whatsapp: false, email: 'hello@example.in', address: '1 Example Road', postcode: '421302', hours: false, grievanceContact: 'A. Person' };
     await build({ ...open, ...known });
-    expect(read('index.html')).toContain('<strong>This is a preview.</strong>');
     expect(read('index.html')).toContain('CA/2001/12345');
     for (const file of PAGES) expect(read(file), file).not.toMatch(/samples?\b/i);
   });
