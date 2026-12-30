@@ -1,0 +1,21 @@
+{
+  "name": "Nakhuda and Associates",
+  "principal": "Wasiq Nisar Ahmed Nakhuda",
+  "locality": "Bhiwandi",
+  "region": "Maharashtra",
+  "country": "IN",
+  "coaNumber": null,
+  "phone": null,
+  "whatsapp": null,
+  "email": null,
+  "address": null,
+  "postcode": null,
+  "hours": null,
+  "siteUrl": null,
+  "grievanceContact": null,
+  "projects": [
+    { "id": "suncity-orion", "confirmedByPractice": false, "evidence": "MahaRERA P51700008247 names Wasiq Nisar Ahmed Nakhuda as architect" },
+    { "id": "royal-enclave", "confirmedByPractice": false, "evidence": "MahaRERA P51700049780 names 'Nakhuda Associates' as architect" }
+  ],
+  "copyApprovedByPractice": false
+}

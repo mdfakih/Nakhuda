@@ -1,0 +1,21 @@
+{
+  "name": "Nakhuda and Associates",
+  "principal": "Wasiq Nisar Ahmed Nakhuda",
+  "locality": "Bhiwandi",
+  "region": "Maharashtra",
+  "country": "IN",
+  "coaNumber": "CA/2000/00000",
+  "phone": "+91 00000 00000",
+  "whatsapp": "+91 00000 00000",
+  "email": "office@example.in",
+  "address": "1 Example Road",
+  "postcode": "000000",
+  "hours": "Monday to Saturday, 10 am to 6 pm",
+  "siteUrl": "https://example.in",
+  "grievanceContact": "A. Person",
+  "projects": [
+    { "id": "suncity-orion", "confirmedByPractice": true, "evidence": "sample" },
+    { "id": "royal-enclave", "confirmedByPractice": true, "evidence": "sample" }
+  ],
+  "copyApprovedByPractice": true
+}

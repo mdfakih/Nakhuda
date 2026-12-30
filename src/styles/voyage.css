@@ -1,0 +1,577 @@
+/*
+ * The homepage in motion. Everything here is scoped to [data-motion='on'].
+ *
+ * Text and drawing share each pinned screen: side by side where it is wide enough, otherwise the drawing above and its
+ * text below. The first is written out here, the second follows under "Stacked". motion/room.ts then measures the text
+ * and gives the drawing the room that is left. Pinned screens cannot grow, so text sizes follow the height as well.
+ */
+[data-motion='on'] #chart {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100vw;
+  height: 100lvh;
+  background: var(--buff);
+  pointer-events: none;
+}
+/* An open canvas is black until its first drawing, and on a slow line that is a while in coming. */
+[data-motion='on']:not([data-ready]) #chart {
+  visibility: hidden;
+}
+/* Until then the plumb line is let down, slower and slower, to where the canvas goes on with it: see hangingPlace in src/motion/line.ts. */
+[data-motion='on']:not([data-ready]) body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  right: 15px;
+  z-index: 2;
+  width: 1.5px;
+  height: 12vh;
+  background: var(--magenta);
+  transform-origin: top;
+  animation: let-down 9s 0.3s cubic-bezier(0.1, 0.6, 0.3, 1) both;
+}
+@keyframes let-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (min-width: 700px) and (min-aspect-ratio: 23/20) {
+  [data-motion='on']:not([data-ready]) body::after {
+    right: max(34px, 2.8vw);
+    height: 13vh;
+  }
+}
+/* Hidden by the canvas. It matters until the canvas draws, if it ever fails to, and to the browser's bars on a phone. */
+[data-motion='on'][data-night],
+[data-motion='on'][data-night] :is(body, #chart) {
+  background: var(--ink);
+}
+[data-motion='on'] main {
+  position: relative;
+  z-index: 1;
+}
+[data-motion='on'] :is(.scene, .practice, .contact) {
+  background: none;
+  transition: color 0.45s;
+}
+[data-motion='on'] .pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 0;
+  overflow: clip;
+  --step-2: clamp(1.375rem, min(1.3rem + 1.5vw, 5.6svh), 2.5rem);
+  --step-3: clamp(1.75rem, min(1.5rem + 2.9vw, 9svh), 4rem);
+  --step-4: clamp(2.25rem, min(1.4rem + 5vw, 15svh), 6rem);
+}
+[data-motion='on'] .hero { height: 200svh; }
+[data-motion='on'] .name { height: 220svh; }
+[data-motion='on'] .hull { height: 340svh; }
+[data-motion='on'] .passage { height: 290svh; }
+[data-motion='on'] .project { height: 300svh; }
+[data-motion='on'] .stages { height: 800svh; }
+[data-motion='on'] .conditions { height: 240svh; }
+
+[data-motion='on'] .hero .pin {
+  padding: var(--header) var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
+}
+/* The canvas prints the wordmark once it is ready; the heading stays for everyone else. */
+[data-motion='on'][data-letters] .wordmark-name {
+  color: transparent;
+}
+[data-motion='on'] [data-show] {
+  will-change: transform, opacity;
+}
+[data-motion='on'] .still-word {
+  display: none;
+}
+
+[data-motion='on'] .panel {
+  position: absolute;
+  inset-block: 0;
+  left: var(--gutter);
+  width: min(33rem, 37vw);
+  height: fit-content;
+  margin-block: auto;
+}
+/* Until the script that times them arrives, only the first of several texts in one place shows. */
+[data-motion='on'] .hull .panel + .panel {
+  margin-block: auto;
+  opacity: 0;
+}
+
+[data-motion='on'] .gate-view {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--header) var(--gutter) 2rem;
+  clip-path: path('M0 0Z');
+}
+[data-motion='on'] .gate-text {
+  max-width: 50rem;
+  text-align: center;
+  transform-origin: 50% 62%;
+}
+[data-motion='on'] .gate-text h2 {
+  max-width: none;
+  font-size: var(--step-4);
+}
+[data-motion='on'] .gate-text p {
+  margin-inline: auto;
+}
+
+[data-motion='on'] .record-slot {
+  position: absolute;
+  inset-block: 0;
+  left: var(--gutter);
+  z-index: 3;
+  width: clamp(17.5rem, 34vw, 27rem);
+  height: fit-content;
+  margin-block: auto;
+}
+[data-motion='on'] .record {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  gap: 0;
+  transform-style: preserve-3d;
+}
+[data-motion='on'] .record-face {
+  grid-area: 1 / 1;
+  min-height: min(31rem, 66svh);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+[data-motion='on'] .record-front {
+  transform: translateZ(3px);
+}
+[data-motion='on'] .record-back {
+  transform: rotateY(180deg) translateZ(3px);
+}
+[data-motion='on'] .handle {
+  position: absolute;
+  inset: var(--header) 0 0 auto;
+  display: block;
+  width: 60vw;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-motion='on'] .handle:active {
+  cursor: grabbing;
+}
+[data-motion='on'] .caption {
+  position: absolute;
+  right: calc(var(--gutter) + var(--line-gutter));
+  bottom: 1.75rem;
+  z-index: 2;
+  max-width: 27rem;
+  margin: 0;
+}
+
+[data-motion='on'] .stages-text {
+  position: absolute;
+  inset: calc(var(--header) + 1.5rem) auto 2.5rem var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: clamp(20rem, 30vw, 27rem);
+}
+[data-motion='on'] .stages-head h2 {
+  font-size: var(--step-2);
+}
+[data-motion='on'] .stages-head p {
+  margin-top: 0.9rem;
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+[data-motion='on'] .stage-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+[data-motion='on'] .stage-list li {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+[data-motion='on'] .stage-list li + li {
+  opacity: 0;
+}
+[data-motion='on'] .stage-list h3 {
+  font-size: var(--step-3);
+}
+[data-motion='on'] .stage-list img {
+  display: none;
+}
+
+[data-motion='on'] .conditions-head {
+  position: absolute;
+  inset-block: 0;
+  left: var(--gutter);
+  z-index: 2;
+  width: min(25rem, 29vw);
+  height: fit-content;
+  margin-block: auto;
+}
+[data-motion='on'] .conditions-head h2 {
+  font-size: var(--step-3);
+}
+[data-motion='on'] .conditions-head p {
+  margin-top: 0.75rem;
+}
+[data-motion='on'] .ring {
+  position: absolute;
+  inset: var(--header) 0 0 32vw;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding-bottom: 4rem;
+  perspective: 1500px;
+  perspective-origin: 50% 38%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+[data-motion='on'] .ring:active {
+  cursor: grabbing;
+}
+[data-motion='on'] .ring-cards {
+  --card: clamp(16rem, min(25vw, 40svh + 2rem), 26rem);
+  position: relative;
+  display: block;
+  width: var(--card);
+  height: min(25.5rem, 100%);
+  margin: 0;
+  transform-style: preserve-3d;
+}
+[data-motion='on'] .ring-cards li {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+[data-motion='on'] .ring-cards li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--shoal);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* Cards turned away from the light go darker. */
+[data-motion='on'] .ring-cards li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: var(--shade, 0);
+}
+/* The picture gives way, so that the text always fits its card. */
+[data-motion='on'] .ring-cards img {
+  flex: 0 1 auto;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+[data-motion='on'] .ring-controls:not([hidden]) {
+  position: absolute;
+  inset: auto 0 1.5rem 32vw;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+}
+.ring-controls button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ring-controls button:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+}
+/* One solid piece with its buttons: the survey lines behind would run through the words. */
+.ring-controls p {
+  display: grid;
+  place-items: center;
+  min-width: min(13rem, 100vw - 9rem);
+  height: 3rem;
+  padding-inline: 1rem;
+  border-block: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+[data-motion='on'] .practice-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-right: calc(var(--gutter) + var(--line-gutter));
+}
+[data-motion='on'] .contact {
+  min-height: 110svh;
+}
+[data-motion='on'] .contact-inner {
+  max-width: 42rem;
+}
+
+/* Plumb line: the bob is drawn on the canvas, this is its handle and its reading. */
+[data-motion='on'] .plumb-hit {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  display: block;
+  width: 4.5rem;
+  height: 6.5rem;
+  margin: -0.75rem 0 0 -2.25rem;
+  /* It grows with the bob, from the point where the line is tied. */
+  transform-origin: 50% 0.75rem;
+  color: var(--text);
+  cursor: grab;
+  /* Sideways swings the bob. Up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.plumb-hit span {
+  position: absolute;
+  right: 4rem;
+  bottom: 1.1rem;
+  white-space: nowrap;
+  font: 600 0.9375rem / 1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.plumb-hit sub {
+  font-size: 0.72em;
+}
+[data-motion='on'] .curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: block;
+  visibility: hidden;
+  background: var(--ink);
+}
+
+/* Stacked: the drawing above, its text below. */
+@media not all and (min-width: 700px) and (min-aspect-ratio: 23/20) {
+  [data-motion='on'] :is(.panel, .record-slot) {
+    inset: auto var(--gutter) max(4svh, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 36rem;
+    margin: 0;
+  }
+  [data-motion='on'] .record-slot {
+    margin-inline: auto;
+  }
+  [data-motion='on'] .hull .panel + .panel {
+    margin: 0;
+  }
+  /* The front is as low as it can be, for the building's sake. The back is taller and stands on the same edge. */
+  [data-motion='on'] .record-face {
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 1.15rem 1.25rem;
+  }
+  [data-motion='on'] .record-back {
+    position: absolute;
+    inset: auto 0 0;
+  }
+  [data-motion='on'] .record-count {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  [data-motion='on'] .record-count strong {
+    margin: 0;
+    font-size: 4.25rem;
+  }
+  [data-motion='on'] .turn {
+    margin-top: 0.35rem;
+  }
+  [data-motion='on'] .record dl {
+    font-size: 0.9063rem;
+    line-height: 1.25;
+  }
+  [data-motion='on'] .record dl > div {
+    padding: 0.3rem 0;
+  }
+  [data-motion='on'] .handle {
+    inset: var(--header) 0 auto;
+    width: 100%;
+    height: 60svh;
+  }
+  [data-motion='on'] .caption {
+    inset: calc(var(--header) + 0.25rem) var(--gutter) auto;
+    max-width: 44rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  [data-motion='on'] .stages-text {
+    inset: calc(var(--header) + 0.25rem) var(--gutter) max(4svh, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 40rem;
+  }
+  [data-motion='on'] .stages-head h2 {
+    font-size: 1.5rem;
+  }
+  [data-motion='on'] .stages-head p {
+    margin-top: 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  [data-motion='on'] .stage-list h3 {
+    font-size: 1.75rem;
+  }
+  [data-motion='on'] .stage-list p {
+    margin-top: 0.5rem;
+  }
+  [data-motion='on'] .conditions .pin {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    padding: calc(var(--header) + 0.25rem) 0 max(1.25rem, env(safe-area-inset-bottom));
+  }
+  [data-motion='on'] :is(.conditions-head, .ring, .ring-controls:not([hidden])) {
+    position: relative;
+    inset: auto;
+  }
+  [data-motion='on'] .conditions-head {
+    width: auto;
+    margin: 0;
+    padding-inline: var(--gutter);
+  }
+  [data-motion='on'] .conditions-head h2 {
+    max-width: none;
+    font-size: 1.75rem;
+  }
+  [data-motion='on'] .conditions-head p {
+    margin-top: 0.35rem;
+    font-size: 1rem;
+  }
+  [data-motion='on'] .ring {
+    padding: 0;
+  }
+  [data-motion='on'] .ring-cards {
+    --card: min(74vw, 22rem);
+  }
+  [data-motion='on'] .plumb-hit span {
+    display: none;
+  }
+  /* Room for the bob to hang over the town before the form begins. */
+  [data-motion='on'] .contact {
+    padding-top: 48svh;
+  }
+  [data-motion='on'] .practice-inner {
+    padding-right: var(--gutter);
+  }
+}
+
+/* Short screens: older phones with the browser's bars showing, and laptops whose display is scaled up. */
+@media (max-height: 640px) {
+  [data-motion='on'] .pin p:not(.statement, .record-count) {
+    line-height: 1.4;
+  }
+  [data-motion='on'] .record-face {
+    gap: 0.4rem;
+    min-height: 0;
+    padding: 1rem 1.15rem;
+  }
+  [data-motion='on'] .record dl {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  [data-motion='on'] .record dl > div {
+    padding: 0.24rem 0;
+  }
+  /* The other side of the card says the same. */
+  [data-motion='on'] .record-front .more {
+    display: none;
+  }
+  [data-motion='on'] .stages-text {
+    inset-block: calc(var(--header) + 0.5rem) 1.25rem;
+  }
+  [data-motion='on'] .stages-head p {
+    margin-top: 0.5rem;
+    line-height: 1.35;
+  }
+  [data-motion='on'] .stage-list h3 {
+    font-size: var(--step-2);
+  }
+  [data-motion='on'] .stage-list p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  [data-motion='on'] .ring {
+    padding-bottom: 4.75rem;
+  }
+  [data-motion='on'] .ring-cards li {
+    padding: 0.9rem 1.1rem 1rem;
+  }
+  [data-motion='on'] .ring-cards h3 {
+    margin-top: 0.4rem;
+    font-size: 1.375rem;
+  }
+  [data-motion='on'] .ring-cards li p {
+    margin-top: 0.3rem;
+    line-height: 1.35;
+  }
+  [data-motion='on'] .ring-controls:not([hidden]) {
+    bottom: 1rem;
+  }
+}
+@media (max-height: 640px) and (max-width: 699.98px) {
+  [data-motion='on'] .record-count strong {
+    font-size: 3.5rem;
+  }
+  [data-motion='on'] .caption {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  [data-motion='on'] .stages-head h2,
+  [data-motion='on'] .conditions-head h2 {
+    font-size: 1.375rem;
+  }
+  [data-motion='on'] .stage-list h3 {
+    font-size: 1.375rem;
+  }
+  [data-motion='on'] .conditions .pin {
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+  [data-motion='on'] .conditions-head p {
+    font-size: 0.9375rem;
+  }
+  [data-motion='on'] .ring {
+    padding: 0;
+  }
+}
+
+/* Some browsers cannot draw in depth. There the cards lie flat, and whatever faces away is hidden. */
+@media not all and (-webkit-transform-3d) {
+  [data-motion='on'] .record-face[inert] {
+    visibility: hidden;
+  }
+  [data-motion='on'] .ring-cards li::after {
+    display: none;
+  }
+}

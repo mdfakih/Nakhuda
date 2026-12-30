@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accessibility | {{practice.name}}</title>
+    <meta name="description" content="How to pause the motion on this site, how to use it with a keyboard or screen reader, and what does not work well yet.">
+    <!-- @include head -->
+  </head>
+  <body class="page">
+    <!-- @include header -->
+    <main id="main">
+      <h1>Accessibility</h1>
+      <p>This site is built to meet the Web Content Accessibility Guidelines 2.2 at level AA, and the Indian Standard IS 17802 for accessible digital services.</p>
+      <p>Last updated <time datetime="2026-12-30">30 December 2026</time>.</p>
+
+      <h2>Motion</h2>
+      <p>The home page moves as you scroll. Select <strong>Pause motion</strong> at the top of the page to stop it and read everything as a plain page. If your device is set to reduce motion, the site starts that way. It also does so if you save data, if your connection is very slow, or if the device cannot keep up.</p>
+
+      <h2>Reading and moving around</h2>
+      <ul>
+        <li>Every fact is written as text. The drawings and moving scenes never carry one alone.</li>
+        <li>You can read everything and use every control with a keyboard, and an outline shows where you are. A few playful extras need a mouse or a finger: turning the buildings, swinging the plumb bob and the night view under the pointer. They hold no information.</li>
+        <li>The pages can be read with scripts turned off, and enlarged to 400% without scrolling sideways.</li>
+      </ul>
+
+      <h2>Known limits</h2>
+      <ul>
+        <li>The moving scenes are drawn as pictures. A screen reader passes over them and reads the text beside them.</li>
+        <li>The site is in English only.</li>
+        <li>It has been checked with automated tools and a keyboard. People who use assistive technology every day have not tested it yet.</li>
+      </ul>
+
+      <h2>If something does not work for you</h2>
+      <!-- @if practice.email -->
+      <p>Write to <a href="mailto:{{practice.email}}">{{practice.email}}</a><!-- @if practice.phone --> or call {{practice.phone}}<!-- @endif -->. Say which page it was and what you were trying to do. You can ask for any information here in another form.</p>
+      <!-- @endif -->
+      <!-- @unless practice.email -->
+      <p>The practice will name a contact here before this site opens to the public.</p>
+      <!-- @endif -->
+    </main>
+    <!-- @include footer -->
+  </body>
+</html>

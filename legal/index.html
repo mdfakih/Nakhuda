@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Legal | {{practice.name}}</title>
+    <meta name="description" content="Professional notice, registration, where the project figures come from, and the licences behind the map and typefaces.">
+    <!-- @include head -->
+  </head>
+  <body class="page">
+    <!-- @include header -->
+    <main id="main">
+      <h1>Legal</h1>
+      <p>Last updated <time datetime="2026-12-30">30 December 2026</time>.</p>
+
+      <h2>Professional notice</h2>
+      <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes the practice and its work for people who are looking for that information. It is not an advertisement, an offer or a promise of any result.</p>
+      <p>The Architects (Professional Conduct) Regulations, 1989 limit how architects in India may publicise their services. The practice follows them, so you will find no testimonials, rankings or special offers here.</p>
+
+      <h2>Registration</h2>
+      <p>Under section 37 of the Architects Act, 1972, only an architect registered with the Council of Architecture, or a firm of architects, may use the title.</p>
+      <!-- @if practice.coaNumber -->
+      <p>{{practice.principal}} is registered under number {{practice.coaNumber}}. The <a href="https://www.coa.gov.in/">Council of Architecture</a> keeps the register.</p>
+      <!-- @endif -->
+      <!-- @unless practice.coaNumber -->
+      <p>The registration number of {{practice.principal}} will be printed here before this site opens to the public. The <a href="https://www.coa.gov.in/">Council of Architecture</a> keeps the register.</p>
+      <!-- @endif -->
+
+      <h2>Project figures</h2>
+      <p>The project figures come from the public register of the Maharashtra Real Estate Regulatory Authority (MahaRERA). We read them in December 2026 on websites that republish the register. Entries change, so check the current one at <a href="https://maharera.maharashtra.gov.in/">maharera.maharashtra.gov.in</a>, using the registration number shown beside each project.</p>
+      <p>The practice appears in these entries as architect. It does not sell homes, and nothing on this site is an offer or an invitation to buy one.</p>
+
+      <h2>Drawings and models</h2>
+      <p>The drawings and models are diagrams. The project models count what the register lists, such as one window for each home, and are not likenesses of the buildings. The seven stage drawings show a building invented to explain the process. Do not build from any of them.</p>
+      <p>Nothing here is advice about your own plot. For that, an architect or engineer has to see the site.</p>
+
+      <h2>Copyright and licences</h2>
+      <p>Text and drawings © {{build.year}} {{practice.name}}. These parts belong to others:</p>
+      <ul>
+        <li>Streets, rivers and lakes: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.</li>
+        <li>The choice of roads follows <a href="https://github.com/anvaka/city-roads">city-roads</a>, © 2020–2026 Andrei Kashcha, <a href="https://github.com/anvaka/city-roads/blob/main/LICENSE">MIT licence</a>.</li>
+        <li>Commissioner: © 2019 The Commissioner Project Authors. Gulzar: © 2021 The Gulzar Project Authors. Both under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.</li>
+      </ul>
+
+      <h2>Law</h2>
+      <p>Indian law governs the use of this site.</p>
+    </main>
+    <!-- @include footer -->
+  </body>
+</html>

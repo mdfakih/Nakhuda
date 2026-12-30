@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy | {{practice.name}}</title>
+    <meta name="description" content="This site sets no cookies, runs no analytics and keeps nothing you type. What happens when you write to the practice, and the rights you have.">
+    <!-- @include head -->
+  </head>
+  <body class="page">
+    <!-- @include header -->
+    <main id="main">
+      <h1>Privacy</h1>
+      <p>This site sets no cookies, runs no analytics and loads nothing from other companies. It never asks you to sign in.</p>
+      <p>Last updated <time datetime="2026-12-30">30 December 2026</time>.</p>
+
+      <h2>What stays on your device</h2>
+      <p>If you pause or play the motion on this site, your browser remembers that one choice. The setting stays on your device. Clearing your browsing data removes it.</p>
+      <p>If your device is too slow for the moving page, the browser keeps a note of that until you close the tab, so that the next page starts still. Neither of these is sent to us.</p>
+
+      <h2>The contact form</h2>
+      <p>The form writes a message for you inside your own browser. This site does not receive what you type and does not keep it.</p>
+      <!-- @if practice.whatsapp -->
+      <p>If you choose WhatsApp, the message goes to WhatsApp as it opens, before you press send there. To avoid that, copy the message instead.</p>
+      <!-- @endif -->
+      <p>If you choose email, your email program opens with the message filled in, and it may save a draft. If you copy the message, it waits in your device's clipboard. Some devices share their clipboard with your other devices.</p>
+
+      <h2>When you send the message</h2>
+      <p>The practice then receives what you wrote, and the email address or phone number you sent it from. It uses these to answer you and to discuss the work. It does not sell them or pass them on for marketing, and it deletes them once they are no longer needed for that, unless a law requires it to keep them. Your email provider or WhatsApp carries the message under its own privacy terms.</p>
+      <p>If you are under 18, please ask a parent or guardian to write to us.</p>
+
+      <h2>Server records</h2>
+      <p>The company that hosts this site may keep a short technical record of each visit: IP address, time, page and browser type. Hosts keep these records to run the service and to stop attacks. The practice does not use them to find out who you are.</p>
+
+      <h2>Your rights</h2>
+      <p>India's Digital Personal Data Protection Act, 2023 covers any personal data you send us. You can ask us to:</p>
+      <ul>
+        <li>tell you what we hold about you and how we use it</li>
+        <li>correct it, complete it or erase it</li>
+        <li>stop using it, if you change your mind</li>
+        <li>deal with a person you name, if you die or can no longer act for yourself</li>
+      </ul>
+      <p>We will do so unless a law requires us to keep the record.</p>
+
+      <h2>Questions and complaints</h2>
+      <!-- @if practice.email -->
+      <p>Write to <!-- @if practice.grievanceContact -->{{practice.grievanceContact}} at <!-- @endif --><a href="mailto:{{practice.email}}">{{practice.email}}</a>. If our answer does not settle the matter, you can take it to the Data Protection Board of India.</p>
+      <!-- @endif -->
+      <!-- @unless practice.email -->
+      <p>The practice will name its contact for privacy questions here before this site opens to the public. If its answer does not settle a matter, you can take it to the Data Protection Board of India.</p>
+      <!-- @endif -->
+    </main>
+    <!-- @include footer -->
+  </body>
+</html>

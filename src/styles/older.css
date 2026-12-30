@@ -1,0 +1,122 @@
+/*
+ * For browsers of 2018 to 2022, such as Safari on an iPhone 6 and the last Chrome for Android 5. They get the still page:
+ * see public/boot.js. The build rewrites what it can for them, and this file holds the rest. Every block asks for a
+ * feature first, so newer browsers skip it.
+ */
+
+/*
+ * Chrome before 79, Firefox before 75, Safari before 13.1. Where a line has var() in it, a browser finds out too late that
+ * it cannot read the rest, and falls back to nothing. Those lines are set again here.
+ */
+@supports not (width: clamp(1px, 2px, 3px)) {
+  :root {
+    --step-0: 1.0625rem;
+    --step-1: 1.25rem;
+    --step-2: 1.75rem;
+    --step-3: 2.25rem;
+    --step-4: 2.75rem;
+    --gutter: 1.25rem;
+    --line-gutter: 0px;
+  }
+  .page main {
+    padding: 7rem var(--gutter) 4rem;
+  }
+  .pin,
+  .practice-inner,
+  .contact-inner {
+    padding: 5rem var(--gutter);
+  }
+  .hero .pin {
+    padding-bottom: 1.5rem;
+  }
+  .site-footer {
+    gap: 2.5rem 2rem;
+    padding: 3rem var(--gutter) 2.5rem;
+  }
+  .wordmark-rest {
+    font-size: 1.75rem;
+  }
+  .record-count strong {
+    font-size: 5rem;
+  }
+  .record-face {
+    padding: 1.25rem;
+  }
+  .title-block {
+    margin-top: 3rem;
+  }
+  .title-block dd {
+    font: 650 1.125rem / 1.2 var(--display);
+  }
+  .still-word {
+    width: 80%;
+    max-width: 34rem;
+  }
+  .record,
+  .stage-list,
+  .ring-cards {
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  }
+  @media (min-width: 60rem) {
+    :root {
+      --step-3: 3.25rem;
+      --step-4: 4.5rem;
+      --gutter: 3rem;
+    }
+    .wordmark-rest {
+      font-size: 3.5rem;
+    }
+  }
+}
+
+/* Chrome before 84 and Safari before 14.1 leave no gap between flex items. That cannot be asked, but none of them knows inset, and that can. */
+@supports not (inset: 0) {
+  .site-header,
+  .brand,
+  .site-nav ul,
+  .record-face,
+  .brief-actions {
+    gap: 0;
+  }
+  .brand-mark {
+    margin-right: 0.7rem;
+  }
+  .site-nav,
+  #menu-toggle {
+    margin-left: 1rem;
+  }
+  .site-nav li + li {
+    margin-left: 0.5rem;
+  }
+  .record-face > * + * {
+    margin-top: 0.75rem;
+  }
+  .brief-actions > * {
+    margin: 0 0.75rem 0.75rem 0;
+  }
+  @media (max-width: 860px) {
+    .site-nav,
+    .site-nav li + li {
+      margin-left: 0;
+    }
+    html:not(.js) .site-nav li {
+      margin-right: 1.1rem;
+    }
+  }
+}
+
+/* Chrome before 108 and Safari before 15.4 cannot measure the screen without the browser's bars. On a phone they take about this much. */
+@supports not (height: 100svh) {
+  .hero .pin {
+    min-height: calc(100vh - 3.5rem);
+  }
+  .wordmark-name {
+    font-size: min(21.6vw, 58vh, 100vh - 16rem);
+  }
+}
+
+@supports not (overflow-wrap: anywhere) {
+  .contact-line a {
+    word-break: break-word;
+  }
+}

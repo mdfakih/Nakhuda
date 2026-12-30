@@ -1,0 +1,66 @@
+<form class="brief" id="brief" novalidate hidden<!-- @if practice.whatsapp --> data-whatsapp="{{practice.whatsapp}}"<!-- @endif --><!-- @if practice.email --> data-email="{{practice.email}}"<!-- @endif -->>
+  <div class="field">
+    <label for="brief-building">What do you want to build?</label>
+    <select id="brief-building" name="building" required aria-describedby="brief-building-problem">
+      <option value="">Choose one</option>
+      <option value="home">A home</option>
+      <option value="housing">A housing project</option>
+      <option value="commercial">A shop or office</option>
+      <option value="mill">A mill or godown</option>
+      <option value="renovation">Work on an existing building</option>
+      <option value="other">Something else</option>
+    </select>
+    <p class="problem" id="brief-building-problem"></p>
+  </div>
+  <div class="field">
+    <label for="brief-place">Where is the plot?</label>
+    <input id="brief-place" name="place" type="text" maxlength="120" autocomplete="off" required aria-describedby="brief-place-problem">
+    <p class="problem" id="brief-place-problem"></p>
+  </div>
+  <div class="field field-pair">
+    <div>
+      <label for="brief-area">Plot area, if you know it</label>
+      <input id="brief-area" name="area" type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="brief-area-problem">
+    </div>
+    <div>
+      <label for="brief-unit">Unit</label>
+      <select id="brief-unit" name="unit">
+        <option value="sqm">sq m</option>
+        <option value="sqft">sq ft</option>
+        <option value="guntha">guntha</option>
+      </select>
+    </div>
+    <p class="problem" id="brief-area-problem"></p>
+  </div>
+  <div class="field">
+    <label for="brief-stage">How far along is it?</label>
+    <select id="brief-stage" name="stage">
+      <option value="">Leave open</option>
+      <option value="idea">It is an idea, I have no plot yet</option>
+      <option value="land">I have the plot, nothing is drawn yet</option>
+      <option value="drawings">Drawings exist</option>
+      <option value="site">Building work has started</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="brief-notes">Anything else</label>
+    <textarea id="brief-notes" name="notes" rows="3" maxlength="900" aria-describedby="brief-notes-problem"></textarea>
+    <p class="problem" id="brief-notes-problem"></p>
+  </div>
+  <div class="field">
+    <label for="brief-name">Your name, if you like</label>
+    <input id="brief-name" name="name" type="text" maxlength="80" autocomplete="name" aria-describedby="brief-name-problem">
+    <p class="problem" id="brief-name-problem"></p>
+  </div>
+  <div class="brief-actions">
+    <!-- @if practice.whatsapp -->
+    <button type="submit" name="send" value="whatsapp" class="primary">Open in WhatsApp</button>
+    <!-- @endif -->
+    <!-- @if practice.email -->
+    <button type="submit" name="send" value="email" class="primary">Open in email</button>
+    <!-- @endif -->
+    <button type="submit" name="send" value="copy"<!-- @unless practice.email --> class="primary"<!-- @endif -->>Copy message</button>
+  </div>
+  <p class="brief-status" id="brief-status" role="status"></p>
+  <p class="brief-note"><!-- @if practice.whatsapp -->Your message goes to WhatsApp as soon as it opens. <!-- @endif -->Once you send it, the practice will hold what you wrote. See the <a href="/privacy/">privacy page</a>.</p>
+</form>

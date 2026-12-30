@@ -1,0 +1,12 @@
+<!-- @if practice.phone -->
+<p class="contact-line"><span>Phone</span> <a href="tel:{{practice.phoneLink}}">{{practice.phone}}</a></p>
+<!-- @endif -->
+<!-- @if practice.email -->
+<p class="contact-line"><span>Email</span> <a href="mailto:{{practice.email}}">{{practice.email}}</a></p>
+<!-- @endif -->
+<!-- @if practice.address -->
+<p class="contact-line"><span>Office</span> {{practice.address}}, {{practice.locality}}<!-- @if practice.postcode --> {{practice.postcode}}<!-- @endif --></p>
+<!-- @endif -->
+<!-- @if practice.hours -->
+<p class="contact-line"><span>Open</span> {{practice.hours}}</p>
+<!-- @endif -->

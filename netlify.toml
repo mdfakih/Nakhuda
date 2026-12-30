@@ -1,0 +1,4 @@
+# Netlify runs the release gate, not a plain build: a draft must not go public by connecting the project.
+[build]
+  command = "npm run release"
+  publish = "dist"

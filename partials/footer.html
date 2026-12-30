@@ -1,0 +1,17 @@
+<footer class="site-footer">
+  <div class="footer-notice">
+    <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes its work for people who are looking for that information. It is not an advertisement or an offer. The practice follows the Architects (Professional Conduct) Regulations, 1989.</p>
+    <!-- @if practice.coaNumber -->
+    <p>{{practice.principal}}, Council of Architecture registration {{practice.coaNumber}}.</p>
+    <!-- @endif -->
+  </div>
+  <nav class="footer-links" aria-label="Legal">
+    <ul>
+      <li><a href="/privacy/">Privacy</a></li>
+      <li><a href="/legal/">Legal</a></li>
+      <li><a href="/accessibility/">Accessibility</a></li>
+    </ul>
+  </nav>
+  <p class="colophon">Streets and water: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under the Open Database License. The map follows <a href="https://github.com/anvaka/city-roads">city-roads</a> by Andrei Kashcha, MIT licence. Typefaces: Commissioner and Gulzar, SIL Open Font License.</p>
+  <p class="copyright">© {{build.year}} {{practice.name}}</p>
+</footer>

@@ -1,0 +1,135 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  /* Nothing changes up to full HD. Beyond it, text and everything measured in rem grow with the screen. */
+  font-size: clamp(100%, 50% + 0.13vw + 0.58vh, 175%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 1rem);
+  background: var(--buff);
+}
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--ground);
+  font: 400 var(--step-0) / 1.55 var(--body);
+  font-feature-settings: 'kern', 'liga', 'lnum';
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+em,
+i {
+  font-style: oblique 12deg;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  color: var(--accent);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--magenta);
+  color: #fff;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* Reading pages: privacy, legal, accessibility, 404 */
+.page {
+  background: var(--paper);
+  --ground: var(--paper);
+}
+.page main {
+  max-width: 46rem;
+  padding: calc(var(--header) + clamp(2rem, 6vw, 5rem)) var(--gutter) clamp(4rem, 8vw, 7rem);
+}
+.page h1 {
+  font-size: var(--step-3);
+  margin-bottom: 1.5rem;
+}
+.page h2 {
+  font-size: var(--step-1);
+  margin: 2.75rem 0 0.75rem;
+}
+.page p + p,
+.page ul + p,
+.page p + ul {
+  margin-top: 1rem;
+}
+.page main ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.page main li + li {
+  margin-top: 0.4rem;
+}

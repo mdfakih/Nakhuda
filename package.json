@@ -1,0 +1,40 @@
+{
+  "name": "nakhuda-and-associates",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Website of Nakhuda and Associates, architects, Bhiwandi",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "preview:complete": "node scripts/preview-complete.mjs",
+    "test": "node scripts/run.mjs vitest run",
+    "test:coverage": "node scripts/run.mjs vitest run --coverage",
+    "test:e2e": "node scripts/run.mjs playwright test",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm run test:coverage",
+    "data": "node scripts/build-city.mjs && node scripts/build-word.mjs && node scripts/build-fonts.mjs",
+    "drawings": "node scripts/drawings/build.mjs",
+    "pictures": "node scripts/build-pictures.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "release": "npm run preflight && npm run check && npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "earcut": "^3.3.0",
+    "harfbuzzjs": "^1.6.4",
+    "opentype.js": "^2.0.2",
+    "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

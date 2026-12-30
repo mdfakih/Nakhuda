@@ -1,0 +1,26 @@
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "{{practice.name}}",
+  "description": "Architectural practice in {{practice.locality}}, {{practice.region}}",
+  <!-- @if practice.siteUrl -->"url": "{{practice.siteUrl}}/",<!-- @endif -->
+  <!-- @if practice.phone -->"telephone": "{{practice.phone}}",<!-- @endif -->
+  <!-- @if practice.email -->"email": "{{practice.email}}",<!-- @endif -->
+  "member": {
+    "@type": "Person",
+    "name": "{{practice.principal}}",
+    <!-- @if practice.coaNumber -->"identifier": { "@type": "PropertyValue", "name": "Council of Architecture registration", "value": "{{practice.coaNumber}}" },<!-- @endif -->
+    "jobTitle": "Architect"
+  },
+  "areaServed": { "@type": "City", "name": "{{practice.locality}}" },
+  "address": {
+    "@type": "PostalAddress",
+    <!-- @if practice.address -->"streetAddress": "{{practice.address}}",<!-- @endif -->
+    <!-- @if practice.postcode -->"postalCode": "{{practice.postcode}}",<!-- @endif -->
+    "addressLocality": "{{practice.locality}}",
+    "addressRegion": "{{practice.region}}",
+    "addressCountry": "{{practice.country}}"
+  }
+}
+</script>

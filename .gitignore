@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+data/raw/
+test-results/
+playwright-report/
+.tmp-*
+.memsearch/
+.vercel/
+.netlify/
+.env
+.env.*
