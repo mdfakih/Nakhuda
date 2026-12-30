@@ -18,6 +18,9 @@ export interface TemplateOptions {
 interface PracticeFacts {
   readonly email: string | null;
   readonly siteUrl: string | null;
+  /** Both set by scripts/build-host.mjs. `samples` names the facts that are made up. */
+  readonly preview?: boolean;
+  readonly samples?: string | null;
 }
 
 const TOKEN = /<!--\s*@(include|if|unless|endif)(?:\s+([\w.-]+))?\s*-->|\{\{\s*([\w.]+)\s*\}\}/g;
@@ -112,6 +115,9 @@ const addressTags = (address: string): HtmlTagDescriptor[] => [
 /** For drafts. The 404 page always carries its own. */
 const HIDE_FROM_SEARCH: HtmlTagDescriptor = { tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' };
 
+/** The name of the page is what a browser tab and a messenger show. */
+const markPreview = (html: string): string => html.replace(/<title>|<meta property="og:title" content="/g, '$&Preview: ');
+
 export function sitePages(root: string, practiceRecord = 'src/content/practice.json'): Plugin {
   const record = resolve(root, practiceRecord);
   const partials = resolve(root, 'partials');
@@ -142,17 +148,21 @@ export function sitePages(root: string, practiceRecord = 'src/content/practice.j
       order: 'pre',
       handler(html, { path }) {
         const facts = practice();
-        const address = pageAddress(path, facts.siteUrl);
+        const { preview = false, samples = null } = facts;
+        const address = preview ? null : pageAddress(path, facts.siteUrl);
         seen.add(path);
         // Links to a phone number take digits only. People read it with spaces.
         const phoneLink = typeof facts.phone === 'string' ? facts.phone.replace(/[^\d+]/g, '') : null;
-        const scope = { practice: { ...facts, phoneLink }, build: { date, year: date.slice(0, 4) } };
+        const scope = { practice: { ...facts, preview, samples, phoneLink }, build: { date, year: date.slice(0, 4) } };
         const tags = [...(address ? addressTags(address) : []), ...(draft && !path.endsWith('404.html') ? [HIDE_FROM_SEARCH] : [])];
-        return { html: renderTemplate(html, { scope, partial }), tags };
+        const text = renderTemplate(html, { scope, partial });
+        return { html: preview ? markPreview(text) : text, tags };
       },
     },
     generateBundle() {
       const facts = practice();
+      // These speak to machines, and samples are not for them.
+      if (facts.preview) return;
       const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source });
       if (facts.siteUrl) {
         emit('sitemap.xml', sitemap([...seen].sort(), facts.siteUrl, date));

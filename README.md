@@ -20,6 +20,7 @@ npm run preview:complete  # the same site with made-up contact details, on port 
 | `npm run typecheck` | TypeScript, strict |
 | `npm run preflight` | Lists what is still missing before launch |
 | `npm run release` | Preflight, checks, then build. Fails while anything is missing |
+| `npm run build:host` | What Vercel and Netlify run: a preview with sample details, or the release once the site is live |
 | `npm run data` | Rebuilds the map, the engraved word and the font files |
 | `npm run drawings` | Rebuilds the drawings in `data/drawings/` and `public/drawings/` |
 | `npm run pictures` | Renders the stage sheets, the still map and the sharing picture with the installed Chrome. Run it after `data` or `drawings` |
@@ -33,19 +34,26 @@ To test Firefox and Safari's engine as well, run `npx playwright install firefox
 - `null` means "not supplied yet", and `npm run preflight` reports it.
 - `false` in `whatsapp` or `hours` means "we choose not to publish this".
 - Set `confirmedByPractice` and `copyApprovedByPractice` to `true` only when the practice has said so.
+- `stage` is `preview` until then. It is the last thing to change, to `live`.
 
 While anything is open, `npm run build` makes a draft: it works in full, and asks search engines not to list it.
 
 In a page or partial, use `{{practice.name}}`, `<!-- @include header -->`, and `<!-- @if practice.email --> … <!-- @endif -->` or `@unless`. A wrong key stops the build. Values are escaped for HTML, or for JSON inside a `<script>`.
 
+### The preview
+
+At the stage `preview`, `npm run build:host` fills open facts with samples from `scripts/build-host.mjs`, such as +91 00000 00000. A fact that you enter in `practice.json` replaces its sample, and one that looks wrong stops the build. Page titles start with "Preview:", the footer names the details that are samples, and search engines are asked not to list the site. The address is still public. To keep it private on Vercel, set Deployment Protection to "All Deployments".
+
+To see the preview on your own computer, run `npm run build:host`, then `npm run preview`.
+
 ## Go live
 
-1. Fill in `src/content/practice.json` with facts from the practice.
+1. Fill in `src/content/practice.json` with facts from the practice, and set `stage` to `live`.
 2. Run `npm run release`, then `npm run test:e2e`.
-3. Upload everything in `dist/`, including the hidden `.htaccess` file and `.well-known` folder.
+3. Push, if a host builds the site for you. Otherwise upload everything in `dist/`, including the hidden `.htaccess` file and `.well-known` folder.
 4. Open the site over https and check the headers at [securityheaders.com](https://securityheaders.com). On Apache or LiteSpeed hosting, also check that the home page answers with `Cache-Control: no-cache`.
 
-If a host builds the site for you, it must run `npm run release` and publish `dist`. Vercel and Netlify read that from `vercel.json` and `netlify.toml`. In Cloudflare Pages, enter it by hand, and switch off Email Address Obfuscation, Rocket Loader and Web Analytics for the domain: they add scripts that the security policy blocks and the privacy page rules out.
+If a host builds the site for you, it must run `npm run build:host` and publish `dist`. Vercel and Netlify read that from `vercel.json` and `netlify.toml`. In Cloudflare Pages, enter it by hand, and switch off Email Address Obfuscation, Rocket Loader and Web Analytics for the domain: they add scripts that the security policy blocks and the privacy page rules out.
 
 Headers are written once, in `build/security.ts`. The build turns them into `_headers` for Netlify or Cloudflare Pages, `.htaccess` for Apache hosting, and `vercel.json` for Vercel. On any other host, copy the values across.
 

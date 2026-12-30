@@ -12,6 +12,7 @@ const complete = {
   grievanceContact: 'A. Person',
   projects: [{ id: 'one', confirmedByPractice: true, evidence: 'register entry' }],
   copyApprovedByPractice: true,
+  stage: 'live',
 };
 const labels = (practice: unknown) => findGaps(practice).map((gap: { key: string }) => gap.key);
 
@@ -41,6 +42,12 @@ describe('findGaps', () => {
     const gaps = findGaps({ ...complete, projects: [{ id: 'two', confirmedByPractice: false, evidence: 'firm name only' }], copyApprovedByPractice: false });
     expect(gaps.map((g: { key: string }) => g.key)).toEqual(['project two', 'copyApprovedByPractice']);
     expect(gaps[0]?.need).toContain('firm name only');
+  });
+});
+
+describe('the stage of the site', () => {
+  it('is the last thing to change: a preview is never ready to publish', () => {
+    for (const stage of ['preview', 'Live', undefined]) expect(labels({ ...complete, stage })).toEqual(['stage']);
   });
 });
 

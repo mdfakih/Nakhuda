@@ -49,4 +49,4 @@ The map shows one town, with no national boundary and no labelled sensitive site
 
 ## Before launch
 
-`npm run preflight` lists what is still open. `npm run release` refuses to build until the list is empty.
+`npm run preflight` lists what is still open. `npm run release` refuses to build until the list is empty. Until then, a host that builds the site makes a preview: every page says so and names the details that are samples, and search engines are asked not to list it. The preview still names a real architect at a public address, so show it to the practice early and take it down if the practice objects.

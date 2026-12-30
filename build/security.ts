@@ -132,12 +132,12 @@ interface VercelConfig {
   readonly headers: readonly VercelRule[];
 }
 
-/** The host runs the release gate, not a plain build: a draft must not go public by connecting the project. See netlify.toml. */
+/** The host does not run a plain build: that would publish a draft without saying so. See scripts/build-host.mjs and netlify.toml. */
 export function toVercelConfig(): VercelConfig {
   return {
     $schema: 'https://openapi.vercel.sh/vercel.json',
     installCommand: 'npm ci',
-    buildCommand: 'npm run release',
+    buildCommand: 'npm run build:host',
     outputDirectory: 'dist',
     trailingSlash: true,
     headers: [

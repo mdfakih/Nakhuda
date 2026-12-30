@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:host": "node scripts/build-host.mjs",
     "preview": "vite preview",
     "preview:complete": "node scripts/preview-complete.mjs",
     "test": "node scripts/run.mjs vitest run",

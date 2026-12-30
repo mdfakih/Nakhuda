@@ -112,10 +112,10 @@ describe('header files for hosts', () => {
     expect(toHtaccess()).toContain('RewriteRule !^\\.well-known/ https://');
   });
 
-  it('makes hosts run the release gate, so a draft cannot go public by connecting the project', () => {
-    expect(toVercelConfig()).toMatchObject({ installCommand: 'npm ci', buildCommand: 'npm run release', outputDirectory: 'dist' });
+  it('makes hosts run the command that marks a preview as one, and guards the live site', () => {
+    expect(toVercelConfig()).toMatchObject({ installCommand: 'npm ci', buildCommand: 'npm run build:host', outputDirectory: 'dist' });
     const netlify = readFileSync('netlify.toml', 'utf8');
-    expect(netlify).toContain('command = "npm run release"');
+    expect(netlify).toContain('command = "npm run build:host"');
     expect(netlify).toContain('publish = "dist"');
   });
 

@@ -1,6 +1,6 @@
 /**
  * Release gate. Lists every client fact that is missing or malformed, every project the practice has not
- * confirmed, and copy it has not approved. Exits 1 while anything is open.
+ * confirmed, copy it has not approved, and a site that is still at the preview stage. Exits 1 while anything is open.
  * Usage: node scripts/preflight.mjs [path to practice.json]
  */
 import { readFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ const FACTS = [
   { key: 'grievanceContact', need: 'Name of the person who answers privacy questions (DPDP Act 2023, s.8).' },
 ];
 
-const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'string' && !value.trim());
+export const isBlank = (value) => value === null || value === undefined || value === '' || (typeof value === 'string' && !value.trim());
 
 export function findGaps(practice) {
   const facts = FACTS.flatMap(({ key, pattern, optional, need }) => {
@@ -34,13 +34,14 @@ export function findGaps(practice) {
     if (optional && value === false) return [];
     if (isBlank(value) || typeof value !== 'string') return [{ key, need }];
     const sound = value === value.trim() && (!pattern || pattern.test(value));
-    return !sound ? [{ key, need: `"${value}" does not look right. ${need}` }] : [];
+    return !sound ? [{ key, need: `"${value}" does not look right. ${need}`, wrong: true }] : [];
   });
   const projects = (practice.projects ?? [])
     .filter((project) => project.confirmedByPractice !== true)
     .map((project) => ({ key: `project ${project.id}`, need: `Practice to confirm its role. Evidence so far: ${project.evidence}.` }));
   const copy = practice.copyApprovedByPractice === true ? [] : [{ key: 'copyApprovedByPractice', need: 'Practice to read and approve every page.' }];
-  return [...facts, ...projects, ...copy];
+  const stage = practice.stage === 'live' ? [] : [{ key: 'stage', need: 'Change it to "live" last, when all else is settled. Until then hosts build a preview: see scripts/build-host.mjs.' }];
+  return [...facts, ...projects, ...copy, ...stage];
 }
 
 export function main(file = RECORD) {
@@ -55,6 +56,10 @@ export function main(file = RECORD) {
   return 1;
 }
 
-/** Case is ignored: a Windows shell may say d:\ where Node says D:\. */
-const samePath = (a, b) => resolve(a).toLowerCase() === resolve(b).toLowerCase();
-if (process.argv[1] && samePath(process.argv[1], fileURLToPath(import.meta.url))) process.exitCode = main(process.argv[2]);
+/** True when Node was started with this script, and not when a test imports it. Case is ignored: a Windows shell may say d:\ where Node says D:\. */
+export function isRunAs(url) {
+  const started = process.argv[1];
+  return Boolean(started) && resolve(started).toLowerCase() === resolve(fileURLToPath(url)).toLowerCase();
+}
+
+if (isRunAs(import.meta.url)) process.exitCode = main(process.argv[2]);

@@ -1,5 +1,8 @@
 <footer class="site-footer">
   <div class="footer-notice">
+    <!-- @if practice.preview -->
+    <p><strong>This is a preview.</strong> The practice has not approved it yet.<!-- @if practice.samples --> These details are samples: {{practice.samples}}.<!-- @endif --></p>
+    <!-- @endif -->
     <p>{{practice.name}} is an architectural practice in {{practice.locality}}, {{practice.region}}. This site describes its work for people who are looking for that information. It is not an advertisement or an offer. The practice follows the Architects (Professional Conduct) Regulations, 1989.</p>
     <!-- @if practice.coaNumber -->
     <p>{{practice.principal}}, Council of Architecture registration {{practice.coaNumber}}.</p>
