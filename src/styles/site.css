@@ -222,8 +222,18 @@ html:not([data-motion='on']) .hero {
 }
 html:not([data-motion='on']) .moving-only,
 html:not([data-motion='on']) .liquid-only,
-[data-liquid='off'] .liquid-only {
+[data-liquid='off'] .liquid-only,
+.touch-only,
+.finger {
   display: none;
+}
+@media (pointer: coarse) {
+  .mouse-only {
+    display: none;
+  }
+  [data-motion='on']:not([data-liquid='off']) .touch-only {
+    display: inline;
+  }
 }
 /* Without the canvas the page scrolls under the header everywhere, so it always has ground of its own. */
 html:not([data-motion='on']) .home .site-header {

@@ -81,6 +81,22 @@
 [data-motion='on']:not([data-zoomed]) .hero .pin {
   touch-action: pan-y pinch-zoom;
 }
+/* Stands for a finger while the page shows what a swipe does: see src/motion/greeting.ts. */
+@media (pointer: coarse) {
+  [data-motion='on'] .finger {
+    position: absolute;
+    top: -1.125rem;
+    left: -1.125rem;
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid #ff86b9;
+    border-radius: 50%;
+    background: rgb(255 134 185 / 0.3);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
 /* The canvas prints the wordmark once it is ready; the heading stays for everyone else. */
 [data-motion='on'][data-letters] .wordmark-name {
   color: transparent;

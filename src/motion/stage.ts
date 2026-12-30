@@ -12,6 +12,7 @@ import type { SheetPose } from '../gl/sheets';
 import { download } from '../lib/download';
 import { trustedWorkerUrl } from '../lib/trusted';
 import { loadDrawings } from './drawings';
+import { Greeting, fingerShows } from './greeting';
 import { HeaderInk, isDark, setPageNight } from './header';
 import { PlumbLine, hangingPlace, type Surroundings } from './line';
 import { FrameWatch } from './pace';
@@ -21,15 +22,18 @@ import { Scenes } from './scenes';
 import { STAGE_COUNT, createScore, type Frame, type SceneName } from './score';
 import { swipeStroke } from './swipe';
 import { Turntable } from './turntable';
-import { greetingStroke, readWordmark } from './wordmark';
+import { acrossName, greetingStroke, readWordmark } from './wordmark';
 
 const GROW_SECONDS = 3.4;
 const IDLE_SECONDS = 7;
 /** Milliseconds without a further resize before the canvas is laid out again. */
 const RESIZE_PAUSE = 140;
-const GREETING_SECONDS = 1.5;
 /** Progress of the first scene at which too little is left of the name to uncover it in Urdu. */
 const NAME_GONE = 0.3;
+/** CSS px that a finger moves sideways over the name before it counts as having tried. A scroll hardly does. */
+const TRIED = 60;
+/** Outlives a stage: motion that is paused and played again starts a new one. */
+let hasTried = false;
 /** Page scale from which a visitor counts as having zoomed in with two fingers. */
 const ZOOMED = 1.05;
 const LAST_FORM = 'sea';
@@ -102,11 +106,15 @@ export class Stage {
   #settling = 0;
   #focused: EventTarget | null = null;
   #skip = false;
-  #greeted = false;
+  readonly #greeting: Greeting;
+  readonly #finger = query('.finger');
+  #sideways = 0;
   #nameHeight = 0;
   #drawingsAsked = false;
 
-  constructor(private readonly options: StageOptions) {}
+  constructor(private readonly options: StageOptions) {
+    this.#greeting = new Greeting(options.device.coarse, hasTried);
+  }
 
   /** Lays out the page and starts moving its text. The drawings join in later, so nobody waits for them to read. */
   begin(): void {
@@ -373,15 +381,26 @@ export class Stage {
     void loadDrawings(STAGE_COUNT, modest ? 720 : coarse ? 1024 : 1448, this.#abort.signal, (i, picture) => this.#renderer?.sheets.setDrawing(i, picture));
   }
 
-  /** Once, if the visitor has not moved yet: a stroke across the name, right to left, shows it in Urdu. */
+  /** While the visitor does nothing, a stroke across the name shows it in Urdu. On a touch screen a ring goes with it, as a finger would. */
   #greet(frame: Frame, now: number): void {
-    const t = (now - this.#born) / 1000 - GROW_SECONDS - 0.3;
-    if (this.#greeted || t < 0) return;
-    if (t > GREETING_SECONDS || this.#pointer || frame.dissolve > 0.02) {
-      this.#greeted = true;
+    const { width, height } = this.#screen;
+    const step = this.#renderer?.hasLiquid ? this.#greeting.next((now - this.#born) / 1000, !this.#pointer && frame.dissolve <= 0.02) : null;
+    const { style } = this.#finger;
+    if (!step) {
+      if (style.opacity !== '') style.opacity = '';
       return;
     }
-    this.#renderer?.splash(greetingStroke(this.#wordmark.getBoundingClientRect(), this.#screen.width, this.#screen.height, t / GREETING_SECONDS));
+    const box = this.#wordmark.getBoundingClientRect();
+    if (!this.options.device.coarse) {
+      this.#renderer?.splash(greetingStroke(box, width, height, step[1]));
+      return;
+    }
+    const [last, place] = [acrossName(box, step[0]), acrossName(box, step[1])];
+    this.#renderer?.splash(swipeStroke(last, place, this.#screen, this.#nameHeight));
+    // An idle page draws every other frame. Not now.
+    this.#touched = now;
+    style.opacity = fingerShows(step[1]).toFixed(3);
+    style.transform = `translate(${place.x.toFixed(1)}px, ${place.y.toFixed(1)}px)`;
   }
 
   /** The browser scrolls a focused element to the start of its scene, before it has arrived. Go on to where it rests. */
@@ -415,7 +434,11 @@ export class Stage {
       const touch = event.touches[0];
       if (touch) this.#stir(touch.clientX, touch.clientY, false);
     }, { passive: true, signal });
-    addEventListener('touchend', () => { this.#pointer = null; }, { passive: true, signal });
+    addEventListener('touchstart', ({ touches: [touch] }) => {
+      this.#sideways = 0;
+      if (touch) this.#pointer = { x: touch.clientX, y: touch.clientY, at: performance.now() };
+    }, { passive: true, signal });
+    for (const end of ['touchend', 'touchcancel']) addEventListener(end, () => { this.#pointer = null; }, { passive: true, signal });
     const noteZoom = (): void => { document.documentElement.toggleAttribute('data-zoomed', (visualViewport?.scale ?? 1) > ZOOMED); };
     visualViewport?.addEventListener('resize', noteZoom, { signal });
     noteZoom();
@@ -440,5 +463,12 @@ export class Stage {
     if (Math.hypot(x - last.x, y - last.y) < 1) return;
     const name = this.#scroll < at('hero', NAME_GONE) ? this.#nameHeight : null;
     this.#renderer?.splash(swipeStroke(last, { x, y }, this.#screen, name));
+    if (mouse || name === null || Math.abs(x - last.x) < Math.abs(y - last.y)) return;
+    this.#sideways += Math.abs(x - last.x);
+    if (hasTried || this.#sideways < TRIED) return;
+    const box = this.#wordmark.getBoundingClientRect();
+    if (y < box.top - box.height || y > box.bottom + box.height) return;
+    hasTried = true;
+    this.#greeting.stop();
   }
 }

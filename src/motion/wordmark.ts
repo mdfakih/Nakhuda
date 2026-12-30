@@ -33,8 +33,14 @@ export function readWordmark(element: HTMLElement): LettersSource | null {
   };
 }
 
-/** One moment of a stroke across the name, right to left, which shows it in Urdu. `s` runs from 0 to 1. */
+/** A place on the way across the name, right to left as Urdu is read, in CSS px. `s` runs from 0 to 1. */
+export const acrossName = (box: DOMRect, s: number): { readonly x: number; readonly y: number } => ({ x: box.right - s * box.width, y: box.top + box.height * (0.55 + 0.16 * Math.sin(s * 6)) });
+
+/** One moment of a stroke across the name, which shows it in Urdu. */
 export function greetingStroke(box: DOMRect, width: number, height: number, s: number): Stroke {
-  const at = (t: number): [number, number] => [(box.right - t * box.width) / width, 1 - (box.top + box.height * (0.55 + 0.16 * Math.sin(t * 6))) / height];
+  const at = (t: number): [number, number] => {
+    const { x, y } = acrossName(box, t);
+    return [x / width, 1 - y / height];
+  };
   return { from: at(Math.max(0, s - 0.03)), to: at(s), force: [-90, 20 * Math.cos(s * 6)], dye: 0.5, radius: clamp((box.height * 0.47) / height, 0.075, 0.15) };
 }

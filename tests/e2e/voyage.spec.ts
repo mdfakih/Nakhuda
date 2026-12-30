@@ -80,25 +80,79 @@ test('one swipe across the name uncovers the Urdu behind it, and the surface clo
   const name = (await page.locator('#wordmark').boundingBox())!;
   const middle = name.y + name.height / 2;
   await page.mouse.move(name.x + 4, middle);
+  // On a busy computer the page may have begun to show it by itself. A pointer ends that.
   await page.waitForTimeout(400);
-  expect(await darkAboveName(page)).toBeLessThan(0.25);
+  await expect.poll(() => darkAboveName(page), { timeout: 8000 }).toBeLessThan(0.25);
   await page.mouse.move(name.x + name.width - 4, middle, { steps: 14 });
   await expect.poll(() => darkAboveName(page), { intervals: [50] }).toBeGreaterThan(0.6);
   await expect.poll(() => darkAboveName(page), { timeout: 8000 }).toBeLessThan(0.25);
+});
+
+/** One finger across the name, left to right, sent through the Chrome debugger. */
+async function swipeName(page: Page): Promise<void> {
+  const name = (await page.locator('#wordmark').boundingBox())!;
+  const y = name.y + name.height / 2;
+  const debug = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => debug.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+  await touch('touchStart', name.x + 20);
+  for (let i = 1; i <= 16; i++) await touch('touchMove', name.x + 20 + i * 19);
+  await touch('touchEnd');
+}
+
+/** The strongest that the ring for a finger shows within so many milliseconds. */
+const strongestRing = (page: Page, milliseconds: number): Promise<number> =>
+  page.evaluate(
+    (length) =>
+      new Promise<number>((resolve) => {
+        const ring = document.querySelector('.finger')!;
+        const start = performance.now();
+        let most = 0;
+        const look = (): void => {
+          most = Math.max(most, Number(getComputedStyle(ring).opacity));
+          if (performance.now() - start < length) requestAnimationFrame(look);
+          else resolve(most);
+        };
+        look();
+      }),
+    milliseconds,
+  );
+
+test('a touch screen is told and shown that the name can be swiped, a mouse is not', async ({ page, isMobile }) => {
+  await openMoving(page, '/', { asked: true });
+  await expect(page.getByText('Swipe across the name to read it in Urdu.')).toBeVisible({ visible: isMobile });
+  await expect(page.getByText('Move across the map to see the town at night.')).toBeVisible({ visible: !isMobile });
+  if (isMobile) {
+    await expect.poll(() => darkAboveName(page), { intervals: [50], timeout: 6000 }).toBeGreaterThan(0.5);
+    // The next showing.
+    expect(await strongestRing(page, 9500)).toBeGreaterThan(0.5);
+  } else {
+    await expect(page.locator('.finger')).toBeHidden();
+  }
+});
+
+test('the name stops showing it once it has been swiped', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Touch is sent through the Chrome debugger');
+  await openMoving(page, '/', { asked: true });
+  await page.waitForTimeout(300);
+  await swipeName(page);
+  await page.waitForTimeout(100);
+  // Had it not been noticed, the ring would be back in little more than a second.
+  expect(await strongestRing(page, 3500)).toBe(0);
+  // Nor does it start again with the motion.
+  const toggle = page.locator('#motion-toggle');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-ready', '', { timeout: 20_000 });
+  expect(await strongestRing(page, 3500)).toBe(0);
 });
 
 test('a finger that crosses the name does not leave the page', async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile || browserName !== 'chromium', 'Touch is sent through the Chrome debugger');
   await page.goto('/legal/');
   await openMoving(page, '/', { asked: true });
-  const name = (await page.locator('#wordmark').boundingBox())!;
-  const y = name.y + name.height / 2;
   await page.evaluate(() => addEventListener('pointercancel', () => { document.documentElement.dataset.taken = ''; }));
-  const debug = await page.context().newCDPSession(page);
-  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => debug.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
-  await touch('touchStart', name.x + 20);
-  for (let i = 1; i <= 16; i++) await touch('touchMove', name.x + 20 + i * 19);
-  await touch('touchEnd');
+  await swipeName(page);
   await page.waitForTimeout(800);
   expect(new URL(page.url()).pathname).toBe('/');
   await expect(page.locator('html')).not.toHaveAttribute('data-taken');
