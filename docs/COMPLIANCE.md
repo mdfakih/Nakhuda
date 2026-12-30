@@ -31,7 +31,7 @@ What Indian law and the usual web standards ask of this site, how it answers, an
 
 | Material | Licence | How the site meets it | Checked |
 | --- | --- | --- | --- |
-| Streets and water from OpenStreetMap | ODbL | Credit linked to openstreetmap.org/copyright in the footer and on the legal page, and beside the map on windows wider than 860 px. Phones show it small and faint in the footer. Do not remove that one | Read |
+| Streets and water from OpenStreetMap | ODbL | Credit linked to openstreetmap.org/copyright beside the map on the first screen, small and faint, and on the legal page, which every footer links to. It fades with the name on scroll. Do not remove it | Read |
 | Road filter from city-roads | MIT | Author and licence credited on the legal page, licence text in `THIRD-PARTY.md` | Read |
 | Commissioner and Gulzar | SIL OFL 1.1 | Authors credited on the legal page. Commissioner's licence is published beside its files, in `public/fonts/OFL.txt`. Gulzar's font file is not part of the site: one word was drawn from its outlines. Both licences also lie in `data/fonts/` | Read |
 

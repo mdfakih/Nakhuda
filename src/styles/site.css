@@ -116,10 +116,6 @@
   display: block;
   padding: 0.5rem 0;
 }
-.colophon {
-  max-width: 44rem;
-  color: #d9cd9f;
-}
 
 /* Homepage as a plain document */
 #chart,
@@ -203,13 +199,16 @@
 .hint {
   margin-top: 0.25rem;
 }
+/* The map's licence asks for this beside the map. It is about as faint as text may be over the river (WCAG AA). */
 .credit {
   position: absolute;
   right: var(--gutter);
   bottom: max(1.5rem, env(safe-area-inset-bottom));
-  font-size: 0.875rem;
+  color: #364843;
+  font-size: 0.75rem;
 }
 .credit a {
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
 }
 html:not([data-motion='on']) .hero {
@@ -599,25 +598,6 @@ html:not(.js) .with-form {
   .hero .credit {
     position: static;
     margin-top: 0.75rem;
-  }
-}
-/* On screens only: paper keeps every credit. */
-@media screen and (max-width: 860px) {
-  /*
-   * A phone has no room for a credit beside the map. The licence of the map still asks for one that can be read, so it
-   * stands in the footer, in the faintest ink that meets WCAG AA (4.6 to 1). The legal page has the rest.
-   */
-  .hero .credit,
-  .colophon-more {
-    display: none;
-  }
-  .colophon {
-    color: #84928b;
-    font-size: 0.75rem;
-  }
-  .colophon a {
-    text-decoration-color: currentColor;
-    text-decoration-thickness: 1px;
   }
 }
 @media (max-height: 640px) {

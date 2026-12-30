@@ -46,13 +46,17 @@ test('nothing is hidden by the notch of a phone held sideways', async ({ page, b
   expect(Math.min(...edges)).toBeGreaterThanOrEqual(notch);
 });
 
-test('on a phone the map is credited once, in the footer', async ({ page }) => {
-  await page.setViewportSize({ width: 412, height: 839 });
+test('the map is credited beside it, and everything borrowed on the legal page, but nothing in the footer', async ({ page }) => {
+  for (const path of ['/', '/privacy/', '/accessibility/']) {
+    await page.goto(path);
+    expect(await page.getByRole('contentinfo').textContent(), path).not.toMatch(/OpenStreetMap|city-roads|Open Font License/);
+  }
   await page.goto('/');
-  await expect(page.locator('.hero .credit')).toBeHidden();
-  await expect(page.locator('.colophon-more:visible')).toHaveCount(0);
-  // The licence of the map asks for this one, so it is small but has to stay.
-  await expect(page.locator('.colophon').getByRole('link', { name: 'OpenStreetMap contributors' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveCount(1);
+  await expect(page.locator('.hero').getByRole('link', { name: 'OpenStreetMap contributors' })).toBeInViewport();
+  // The licences ask for these, so each page has to lead there.
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Legal' }).click();
+  for (const name of ['OpenStreetMap contributors', 'Open Database License', 'city-roads', 'SIL Open Font License 1.1']) await expect(page.getByRole('link', { name })).toBeVisible();
 });
 
 test('a tapped button does not stay highlighted', async ({ page, isMobile }) => {

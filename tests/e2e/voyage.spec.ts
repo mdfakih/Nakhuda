@@ -47,14 +47,14 @@ test('keeps text readable by assistive technology before its scene arrives', asy
   `);
 });
 
-test('the whole name leaves together on scroll', async ({ page }) => {
+test('the whole name and the map credit leave together on scroll', async ({ page }) => {
   await openMoving(page, '/', { asked: true });
-  const rest = page.locator('.wordmark-rest');
+  const leaving = [page.locator('.wordmark-rest'), page.locator('.hero .credit')];
   await goTo(page, 'hero', 0);
-  await expect(rest).toHaveCSS('opacity', '1');
+  for (const text of leaving) await expect(text).toHaveCSS('opacity', '1');
   // By now the canvas has let the large name crumble.
   await goTo(page, 'hero', 0.5);
-  await expect(rest).toHaveCSS('opacity', '0');
+  for (const text of leaving) await expect(text).toHaveCSS('opacity', '0');
 });
 
 /** Share of dark points on the canvas in a strip above the Latin name. The map is light there until the surface is parted. */
